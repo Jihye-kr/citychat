@@ -43,8 +43,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // 비밀번호를 제외한 사용자 정보만 토큰에 담기
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { password: _, ...userWithoutPassword } = user;
+
     // 새로운 access 토큰과 refresh 토큰 발급
-    const newAccessToken = generateAccessToken({ userInfo: user });
+    const newAccessToken = generateAccessToken({ userInfo: userWithoutPassword });
     const newRefreshToken = generateRefreshToken({ id: verification.payload.id });
 
     return NextResponse.json({
