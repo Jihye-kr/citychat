@@ -1,265 +1,98 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Modal from "@/app/components/Modal";
-import styles from "../page.module.css";
+import { useState } from "react";
+import Button from "@/app/components/ui/Button";
+import Dialog from "@/app/components/ui/Dialog";
+import TextField from "@/app/components/ui/TextField";
 import { useUpdateUser } from "@/app/hooks/useUpdateUser";
-import LoadingSpinner from "@/app/components/LoadingSpinner";
+import { useToastStore } from "@/app/stores/useToastStore";
 import { validators } from "@/config/validation";
-
-const {
-  ["modal-form"]: modalForm,
-  ["modal-form-group"]: modalFormGroup,
-  ["modal-form-label"]: modalFormLabel,
-  ["modal-form-input"]: modalFormInput,
-  ["modal-buttons"]: modalButtons,
-  ["modal-button"]: modalButton,
-  ["cancel-button"]: cancelButton,
-  ["field-message"]: fieldMessage,
-  ["field-message-success"]: fieldMessageSuccess,
-  ["field-message-error"]: fieldMessageError,
-} = styles;
-
-interface PasswordChangeModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+import styles from "./modal.module.css";
 
 export default function PasswordChangeModal({
-  isOpen,
   onClose,
-}: PasswordChangeModalProps) {
-  const { mutate: updateUser, isPending, isSuccess } = useUpdateUser();
-  const [passwordData, setPasswordData] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  });
-  const [fieldErrors, setFieldErrors] = useState({
-    newPassword: "",
-    confirmPassword: "",
-  });
-  const [submitMessage, setSubmitMessage] = useState({
-    show: false,
-    type: "success" as "success" | "error",
-    text: "",
-  });
+}: {
+  onClose: () => void;
+}) {
+  const { mutate: updateUser, isPending } = useUpdateUser();
+  const showToast = useToastStore((state) => state.show);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [submitError, setSubmitError] = useState("");
 
-  // 모달이 열릴 때 상태 초기화
-  useEffect(() => {
-    if (isOpen) {
-      setPasswordData({
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
-      });
-      setFieldErrors({
-        newPassword: "",
-        confirmPassword: "",
-      });
-      setSubmitMessage({ show: false, type: "success", text: "" });
-    }
-  }, [isOpen]);
+  const newPasswordError = newPassword && validators.password(newPassword);
+  const confirmError =
+    confirmPassword && validators.confirmPassword(confirmPassword, newPassword);
 
-  const handleSubmit = async () => {
-    if (
-      !passwordData.currentPassword ||
-      !passwordData.newPassword ||
-      !passwordData.confirmPassword
-    ) {
-      setSubmitMessage({
-        show: true,
-        type: "error",
-        text: "모든 필드를 입력해주세요.",
-      });
-      return;
+  const handleSubmit = () => {
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      return setSubmitError("세 칸을 모두 적어 주세요.");
     }
-
-    // 필드 에러 확인
-    const hasFieldErrors = Object.values(fieldErrors).some(
-      (error) => error !== ""
-    );
-    if (hasFieldErrors) {
-      setSubmitMessage({
-        show: true,
-        type: "error",
-        text: "입력 정보를 확인해주세요.",
-      });
-      return;
-    }
-
-    if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setSubmitMessage({
-        show: true,
-        type: "error",
-        text: "새 비밀번호가 일치하지 않습니다.",
-      });
-      return;
-    }
+    if (newPasswordError || confirmError) return;
 
     updateUser(
-      {
-        currentPassword: passwordData.currentPassword,
-        newPassword: passwordData.newPassword,
-      },
+      { currentPassword, newPassword },
       {
         onSuccess: () => {
-          setSubmitMessage({
-            show: true,
-            type: "success",
-            text: "사용자 정보가 성공적으로 수정되었습니다.",
-          });
+          showToast("check", "비밀번호를 바꿨어요");
+          onClose();
         },
-        onError: (error) => {
-          setSubmitMessage({
-            show: true,
-            type: "error",
-            text: error.message || "사용자 정보 수정에 실패했습니다.",
-          });
-        },
+        onError: (error) => setSubmitError(error.message),
       }
     );
   };
 
-  const handleInputChange =
-    (field: keyof typeof passwordData) =>
-      (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        setPasswordData((prev) => ({
-          ...prev,
-          [field]: value,
-        }));
-
-        // 실시간 유효성 검증
-        if (field === "newPassword") {
-          const error = value ? validators.password(value) : "";
-          setFieldErrors((prev) => ({ ...prev, newPassword: error }));
-
-          // 새 비밀번호가 변경되면 확인 비밀번호도 다시 검증
-          if (passwordData.confirmPassword) {
-            const confirmError = validators.confirmPassword(
-              passwordData.confirmPassword,
-              value
-            );
-            setFieldErrors((prev) => ({
-              ...prev,
-              confirmPassword: confirmError,
-            }));
-          }
-        } else if (field === "confirmPassword") {
-          const error = value
-            ? validators.confirmPassword(value, passwordData.newPassword)
-            : "";
-          setFieldErrors((prev) => ({ ...prev, confirmPassword: error }));
-        }
-      };
-
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="비밀번호 변경" size="small">
-      <div className={modalForm}>
-        {isSuccess ? (
-          // 성공 시 UI
-          <>
-            <div className={modalFormGroup} style={{ textAlign: "center", padding: "2rem 0" }}>
-              <p className={`${fieldMessage} ${fieldMessageSuccess}`}>
-                사용자 정보가 성공적으로 수정되었습니다.
-              </p>
-            </div>
-            <div className={modalButtons}>
-              <button
-                type="button"
-                className={modalButton}
-                onClick={onClose}
-                style={{ width: "100%" }}
-              >
-                확인
-              </button>
-            </div>
-          </>
-        ) : (
-          // 일반 입력 UI
-          <>
-            <div className={modalFormGroup}>
-              <label className={modalFormLabel}>현재 비밀번호</label>
-              <input
-                type="password"
-                className={modalFormInput}
-                value={passwordData.currentPassword}
-                onChange={handleInputChange("currentPassword")}
-                placeholder="현재 비밀번호를 입력하세요"
-              />
-            </div>
-            <div className={modalFormGroup}>
-              <label className={modalFormLabel}>새 비밀번호</label>
-              <input
-                type="password"
-                className={modalFormInput}
-                value={passwordData.newPassword}
-                onChange={handleInputChange("newPassword")}
-                placeholder="새 비밀번호를 입력하세요"
-              />
-            </div>
-            <div className={modalFormGroup} style={{ minHeight: "1rem" }}>
-              {fieldErrors.newPassword && (
-                <p className={`${fieldMessage} ${fieldMessageError}`}>
-                  {fieldErrors.newPassword}
-                </p>
-              )}
-            </div>
-            <div className={modalFormGroup}>
-              <label className={modalFormLabel}>비밀번호 확인</label>
-              <input
-                type="password"
-                className={modalFormInput}
-                value={passwordData.confirmPassword}
-                onChange={handleInputChange("confirmPassword")}
-                placeholder="새 비밀번호를 다시 입력하세요"
-              />
-            </div>
-            <div className={modalFormGroup} style={{ minHeight: "1rem" }}>
-              {fieldErrors.confirmPassword && (
-                <p className={`${fieldMessage} ${fieldMessageError}`}>
-                  {fieldErrors.confirmPassword}
-                </p>
-              )}
-            </div>
-
-            {/* 제출 결과 메시지 */}
-            <div className={modalFormGroup} style={{ minHeight: "1rem" }}>
-              {submitMessage.show && (
-                <p
-                  className={`${fieldMessage} ${
-                    submitMessage.type === "success"
-                      ? fieldMessageSuccess
-                      : fieldMessageError
-                  }`}
-                >
-                  {submitMessage.text}
-                </p>
-              )}
-            </div>
-
-            <div className={modalButtons}>
-              <button
-                type="button"
-                className={`${modalButton} ${cancelButton}`}
-                onClick={onClose}
-                disabled={isPending}
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                className={modalButton}
-                onClick={handleSubmit}
-                disabled={isPending}
-              >
-                {isPending ? <LoadingSpinner size={5} /> : "확인"}
-              </button>
-            </div>
-          </>
+    <Dialog
+      icon="edit"
+      title="비밀번호 바꾸기"
+      onClose={onClose}
+      actions={
+        <>
+          <Button variant="line" onClick={onClose} disabled={isPending}>
+            취소
+          </Button>
+          <Button onClick={handleSubmit} disabled={isPending}>
+            바꾸기
+          </Button>
+        </>
+      }
+    >
+      <div className={styles.form}>
+        <TextField
+          id="current-password"
+          type="password"
+          autoComplete="current-password"
+          label="지금 비밀번호"
+          value={currentPassword}
+          onChange={(event) => setCurrentPassword(event.target.value)}
+        />
+        <TextField
+          id="new-password"
+          type="password"
+          autoComplete="new-password"
+          label="새 비밀번호"
+          value={newPassword}
+          onChange={(event) => setNewPassword(event.target.value)}
+          error={newPasswordError}
+          hint="8자 이상, 영문·숫자·특수문자 중 2가지 이상"
+        />
+        <TextField
+          id="confirm-password"
+          type="password"
+          autoComplete="new-password"
+          label="새 비밀번호 확인"
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
+          error={confirmError}
+        />
+        {submitError && (
+          <p role="alert" className={styles.error}>
+            {submitError}
+          </p>
         )}
       </div>
-    </Modal>
+    </Dialog>
   );
 }

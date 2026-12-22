@@ -1,46 +1,95 @@
-@font-face {
-  font-family: "Pretendard";
-  src: url("https://fastly.jsdelivr.net/gh/Project-Noonnu/noonfonts_2107@1.1/Pretendard-Regular.woff")
-    format("woff");
-  font-style: normal;
-  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
-}
-
 :root {
-  --background: #ffffff;
-  /* --foreground: #171717; */
-  --foreground: #ffffff;
+  /* 색 */
+  --accent: #1d5fa8;
+  --accent-soft: #a6d3ff;
+  --brand: #ff5f3d;
+  --highlight: #ffcabd;
+  --text: #111d2e;
+  --text-sub: #55606f;
+  --surface: #ffffff;
+  --ground: #eef4fa;
+  --line: #dce3eb;
+  --line-strong: #b4c0cd;
+  --art-sky: #dcebfa;
+  --error: #a8123e;
+  --error-soft: #fceaef;
+  --dim: rgb(17 29 46 / 45%);
+
+  /* 글자 */
+  --font-logo: var(--font-orbit), var(--font-plex), sans-serif;
+  --font-body: var(--font-plex), "Apple SD Gothic Neo", sans-serif;
+  --size-title: 40px;
+  --size-heading: 28px;
+  --size-name: 18px;
+  --size-input: 16px;
+  --size-body: 15px;
+  --size-sub: 13px;
+
+  /* 모양 */
+  --radius: 14px;
+  --radius-card: 26px;
+  --radius-bubble: 20px;
+  --stack-shadow: 0 -3px 14px rgb(17 29 46 / 10%);
+  --control-height: 44px;
+  --desktop-header: 72px;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (min-width: 768px) {
   :root {
-    /* --background: #0a0a0a; */
-    --background: #ffffff;
-    --foreground: #ededed;
+    --size-title: 48px;
   }
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  /* 폰트 수정해야 하는 부분 2▼ */
-  font-family: "Paperlogy", "Pretendard", arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  overflow-x: hidden;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-size: var(--size-name);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.45;
+}
+
+/* 방마다 정해진 카드 색 */
+[data-tone="gangnam-station"] {
+  --tone: #a6d3ff;
+  --tone-text: #0c2b4d;
+}
+
+[data-tone="myeongdong-euljiro"] {
+  --tone: #ff5f3d;
+  --tone-text: #2b0800;
+}
+
+[data-tone="yeouido"] {
+  --tone: #dcebfa;
+  --tone-text: #0c2b4d;
+}
+
+[data-tone="trial"] {
+  --tone: #eff1f4;
+  --tone-text: #1a2433;
 }
 
 a {
@@ -48,21 +97,37 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
   }
-}
-
-/* 웹킷 기반 브라우저 (Chrome, Safari, Edge) */
-/* 이 코드는 스크롤바 전체 트랙을 숨김 */
-::-webkit-scrollbar {
-  width: 0px;
-  height: 0px;
-  background: transparent;
-}
-
-/* 스크롤바 엄지 (잡고 움직이는 부분) */
-::-webkit-scrollbar-thumb {
-  background: transparent;
 }

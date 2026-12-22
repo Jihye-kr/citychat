@@ -1,0 +1,23 @@
+.sidebar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .stack {
+    --card-padding: 14px 18px;
+    --card-name: 22px;
+    --card-description: var(--size-sub);
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+}

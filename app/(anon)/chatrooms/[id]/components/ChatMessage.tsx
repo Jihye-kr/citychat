@@ -1,0 +1,143 @@
+"use client";
+
+import { useState } from "react";
+import Icon from "@/app/components/ui/Icon";
+import { useToastStore } from "@/app/stores/useToastStore";
+import { Message } from "../types";
+import MessageMenu from "./MessageMenu";
+import MessageText from "./MessageText";
+import styles from "./ChatMessage.module.css";
+
+interface ChatMessageProps {
+  msg: Message;
+  repliedTo?: Message;
+  isMine: boolean;
+  isCurrentResult: boolean;
+  searchKeyword: string;
+  canReply: boolean;
+  canTranslate: boolean;
+  onReply: (msg: Message) => void;
+}
+
+const HANGUL = /[ㄱ-ㅎㅏ-ㅣ가-힣]/;
+const LETTER = /\p{L}/u;
+
+export default function ChatMessage({
+  msg,
+  repliedTo,
+  isMine,
+  isCurrentResult,
+  searchKeyword,
+  canReply,
+  canTranslate,
+  onReply,
+}: ChatMessageProps) {
+  const [translated, setTranslated] = useState<string | null>(null);
+  const [isTranslationShown, setIsTranslationShown] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const showToast = useToastStore((state) => state.show);
+
+  const isForeign = LETTER.test(msg.content) && !HANGUL.test(msg.content);
+  const sender = msg.senderNickname ?? msg.sender;
+
+  const toggleTranslation = async () => {
+    if (isTranslationShown) return setIsTranslationShown(false);
+    if (translated === null) {
+      try {
+        setTranslated(
+          await translate(msg.content, isForeign ? "ko" : "en")
+        );
+      } catch {
+        return showToast("warn", "번역하지 못했어요. 잠시 뒤 다시 시도해 주세요");
+      }
+    }
+    setIsTranslationShown(true);
+  };
+
+  const bubble = (
+    <>
+      {repliedTo && (
+        <span className={styles.quote}>
+          <strong>{repliedTo.senderNickname ?? repliedTo.sender}</strong>{" "}
+          {repliedTo.content}
+        </span>
+      )}
+      <MessageText
+        content={isTranslationShown && translated ? translated : msg.content}
+        keyword={searchKeyword}
+      />
+      {isTranslationShown && (
+        <span className={styles.original}>{msg.content}</span>
+      )}
+    </>
+  );
+  const bubbleClass = `${styles.bubble} ${
+    isCurrentResult ? styles.current : ""
+  }`;
+
+  return (
+    <div className={`${styles.message} ${isMine ? styles.mine : ""}`}>
+      {!isMine && <span className={styles.sender}>{sender}</span>}
+      <div className={styles.row}>
+        {canReply || canTranslate ? (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            className={bubbleClass}
+            onClick={() => setIsMenuOpen(true)}
+          >
+            {bubble}
+          </button>
+        ) : (
+          <div className={bubbleClass}>{bubble}</div>
+        )}
+        {msg.sentAt && (
+          <time dateTime={msg.sentAt} className={styles.time}>
+            {formatTime(msg.sentAt)}
+          </time>
+        )}
+      </div>
+      {canTranslate && !isMine && (isForeign || isTranslationShown) && (
+        <button
+          type="button"
+          className={styles.translate}
+          onClick={toggleTranslation}
+        >
+          <Icon name="translate" size={18} />
+          {isTranslationShown ? "원문만 보기" : "번역하기"}
+        </button>
+      )}
+      {isMenuOpen && (
+        <MessageMenu
+          sender={sender}
+          content={msg.content}
+          isTranslationShown={isTranslationShown}
+          onReply={canReply ? () => onReply(msg) : undefined}
+          onTranslate={canTranslate ? toggleTranslation : undefined}
+          onClose={() => setIsMenuOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+async function translate(text: string, targetLang: string): Promise<string> {
+  const res = await fetch("/api/chat/translate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, targetLang }),
+  });
+  if (!res.ok) throw new Error("번역에 실패했습니다.");
+
+  const { translatedText } = await res.json();
+  return translatedText;
+}
+
+function formatTime(sentAt: string): string {
+  return new Date(sentAt).toLocaleTimeString("ko-KR", {
+    timeZone: "Asia/Seoul",
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+}

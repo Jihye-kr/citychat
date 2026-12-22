@@ -1,0 +1,37 @@
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--control-height);
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--control-height) / 2);
+  font-size: var(--size-body);
+  font-weight: 500;
+}
+
+.button:disabled {
+  opacity: 0.6;
+}
+
+.main {
+  background: var(--text);
+  color: var(--surface);
+}
+
+.line {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.danger {
+  background: var(--error);
+  color: var(--surface);
+}
+
+.wide {
+  width: 100%;
+}

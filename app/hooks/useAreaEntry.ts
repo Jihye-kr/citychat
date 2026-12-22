@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Area } from "@/config/areas";
 import {
   judgePosition,
@@ -12,7 +12,7 @@ export type AreaEntryStatus =
   | "idle"
   | "locating"
   | "entering"
-  | "choose" // 두 구역 이상에 걸쳐 직접 골라야 함
+  | "choose" // 들어갈 구역을 골라야 함
   | "outside"
   | "inaccurate"
   | "denied"
@@ -45,10 +45,16 @@ async function locate(): Promise<PositionJudgement> {
 /**
  * 위치를 확인하고 구역에 입장한다. 좌표는 이 훅 밖으로 나가지 않는다.
  * onEntered에는 입장한 방 번호가 전달된다.
+ * confirm을 켜면 구역이 하나여도 바로 입장하지 않고 choose 상태에서 기다린다.
  */
-export function useAreaEntry(onEntered: (roomId: number) => void) {
+export function useAreaEntry(
+  onEntered: (roomId: number) => void,
+  { confirm = false }: { confirm?: boolean } = {}
+) {
   const [status, setStatus] = useState<AreaEntryStatus>("idle");
   const [choices, setChoices] = useState<Area[]>([]);
+  // 그만둔 위치 확인이 뒤늦게 끝나도 화면을 바꾸지 않게 한다.
+  const latestRun = useRef(0);
 
   const enter = async (area: Area) => {
     setStatus("entering");
@@ -72,28 +78,36 @@ export function useAreaEntry(onEntered: (roomId: number) => void) {
   /** targetAreaId를 주면 그 구역에 있을 때만 입장한다. */
   const start = async (targetAreaId?: string) => {
     if (!("geolocation" in navigator)) return setStatus("unavailable");
+    const run = ++latestRun.current;
     setStatus("locating");
 
     let judgement: PositionJudgement;
     try {
       judgement = await locate();
     } catch (error) {
+      if (run !== latestRun.current) return;
       const isDenied =
         (error as GeolocationPositionError).code === 1; // PERMISSION_DENIED
       return setStatus(isDenied ? "denied" : "unavailable");
     }
 
+    if (run !== latestRun.current) return;
     if (judgement.status !== "inside") return setStatus(judgement.status);
 
     const areas = targetAreaId
       ? judgement.areas.filter((area) => area.id === targetAreaId)
       : judgement.areas;
     if (areas.length === 0) return setStatus("outside");
-    if (areas.length === 1) return enter(areas[0]);
+    if (areas.length === 1 && !confirm) return enter(areas[0]);
 
     setChoices(areas);
     setStatus("choose");
   };
 
-  return { status, choices, start, enter };
+  const cancel = () => {
+    latestRun.current += 1;
+    setStatus("idle");
+  };
+
+  return { status, choices, start, enter, cancel };
 }

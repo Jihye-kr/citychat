@@ -1,0 +1,67 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.title {
+  font-size: var(--size-title);
+  line-height: 1.2;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lead,
+.notice p {
+  color: var(--text-sub);
+}
+
+.lead {
+  margin-top: 8px;
+}
+
+.notice {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--ground);
+}
+
+.notice button {
+  margin-top: 12px;
+}
+
+.progress {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--ground);
+}
+
+.progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: slide 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(150%);
+  }
+}
+
+@media (min-width: 768px) {
+  .picker {
+    gap: 40px;
+  }
+}

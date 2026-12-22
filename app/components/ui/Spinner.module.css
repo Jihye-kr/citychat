@@ -1,0 +1,21 @@
+.spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  color: var(--text-sub);
+  font-size: var(--size-sub);
+}
+
+.spinner svg {
+  fill: none;
+  stroke-width: 3;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

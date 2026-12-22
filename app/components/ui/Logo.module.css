@@ -1,0 +1,26 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--control-height);
+  font-family: var(--font-logo);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.mark {
+  width: 24px;
+  height: 24px;
+}
+
+@media (min-width: 768px) {
+  .logo {
+    gap: 8px;
+    font-size: 22px;
+  }
+
+  .mark {
+    width: 28px;
+    height: 28px;
+  }
+}

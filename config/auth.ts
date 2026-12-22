@@ -6,7 +6,6 @@ export const AUTH_CONFIG = {
   //   "/api/user/duplicate", // 중복 체크
   //   "/api/weather", // 날씨 정보
   //   "/api/chat/translate", // 번역
-  //   "/api/cities", // 도시 정보
   // ],
 
   // API 호출 시, 토큰 확인이 필요한 api 경로들

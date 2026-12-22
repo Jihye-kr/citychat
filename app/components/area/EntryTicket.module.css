@@ -1,0 +1,94 @@
+.title {
+  font-size: var(--size-title);
+  line-height: 1.2;
+}
+
+.lead {
+  margin-top: 8px;
+  color: var(--text-sub);
+}
+
+.tickets {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  margin-top: 56px;
+}
+
+.tickets li {
+  display: flex;
+  isolation: isolate;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  padding: 20px 24px;
+  border-radius: var(--radius-card);
+  background: var(--tone);
+  color: var(--tone-text);
+}
+
+/* 뒤에 카드가 더 포개져 있는 것처럼 위쪽으로 조금씩 내민다. */
+.ticket::before,
+.ticket::after {
+  content: "";
+  position: absolute;
+  height: 100px;
+  border-radius: var(--radius-card);
+}
+
+.ticket::before {
+  inset: -16px 14px auto;
+  z-index: -1;
+  background: var(--brand);
+}
+
+.ticket::after {
+  inset: -32px 28px auto;
+  z-index: -2;
+  background: var(--art-sky);
+}
+
+.ticket[data-tone="myeongdong-euljiro"]::before {
+  background: var(--accent-soft);
+}
+
+.area {
+  font-size: var(--size-heading);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+
+.hours {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: auto;
+  font-size: var(--size-heading);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.number {
+  font-size: 128px;
+  line-height: 0.8;
+}
+
+@media (min-width: 768px) {
+  .tickets {
+    flex-direction: row;
+    gap: 32px;
+  }
+
+  .tickets li {
+    flex: 1;
+    max-width: 480px;
+  }
+}

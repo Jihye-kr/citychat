@@ -1,0 +1,16 @@
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px max(20px, env(safe-area-inset-bottom));
+}
+
+.title {
+  font-weight: 500;
+}
+
+.description {
+  color: var(--text-sub);
+  font-size: var(--size-sub);
+}

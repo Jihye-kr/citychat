@@ -1,112 +1,65 @@
 "use client";
 
-import React, { useState } from "react";
-import styles from "./page.module.css";
-import SharedPageLayout from "@/app/SharedPageLayout";
+import { useState } from "react";
+import SubPage from "@/app/components/layout/SubPage";
+import Button from "@/app/components/ui/Button";
 import { useUserStore } from "@/app/stores/useUserStore";
-import { Edit2 } from "lucide-react";
 import NicknameChangeModal from "./components/NicknameChangeModal";
 import PasswordChangeModal from "./components/PasswordChangeModal";
+import styles from "./page.module.css";
 
-const {
-  ["form-container"]: formContainer,
-  ["profile-form"]: profileForm,
-  ["form-group"]: formGroup,
-  ["form-label"]: formLabel,
-  ["form-button"]: formButton,
-  ["input-row"]: inputRow,
-  ["edit-button"]: editButton,
-  ["info-display"]: infoDisplay,
-  ["modal-wrapper"]: modalWrapper,
-} = styles;
+export default function AccountPage() {
+  const user = useUserStore((state) => state.user);
+  const [openModal, setOpenModal] = useState<"nickname" | "password" | null>(
+    null
+  );
+  const closeModal = () => setOpenModal(null);
 
-export default function ProfilePage() {
-  const { user } = useUserStore();
-  const [isNicknameModalOpen, setIsNicknameModalOpen] = useState(false);
-  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-
-  const handleEditNickname = () => {
-    setIsNicknameModalOpen(true);
-  };
-
-  const handleEditPassword = () => {
-    setIsPasswordModalOpen(true);
-  };
+  // 로그인하지 않았으면 AuthGuard가 로그인 화면으로 보낸다.
+  if (!user) return null;
 
   return (
-    <SharedPageLayout title="My Account">
-      <div className={formContainer}>
-        <div className={profileForm}>
-          
-          <div className={formGroup}>
-            <label className={formLabel}>Nickname</label>
-            <div className={inputRow}>
-              <input 
-                className={infoDisplay}
-                type="text"
-                value={user?.nickname || "unknown nickname"}
-                readOnly />
-              <button
-                type="button"
-                className={`${formButton} ${editButton}`}
-                onClick={handleEditNickname}
-              >
-                <Edit2 size={16} />
-                닉네임 변경
-              </button>
-            </div>
+    <SubPage title="계정 관리">
+      <dl>
+        <div className={styles.row}>
+          <div>
+            <dt>닉네임</dt>
+            <dd>{user.nickname}</dd>
           </div>
-
-          <div className={formGroup}>
-            <label className={formLabel}>ID</label>
-            <input 
-              className={infoDisplay}
-              type="text"
-              value={user?.userId || "unknown ID"}
-              readOnly />
-          </div>
-
-          <div className={formGroup}>
-            <label className={formLabel}>Email</label>
-            <input 
-              className={infoDisplay}
-              type="text"
-              value={user?.email || "unknown email"}
-              readOnly />
-          </div>
-
-          <div className={formGroup}>
-            <label className={formLabel}>Password</label>
-            <div className={inputRow}>
-              <button
-                type="button"
-                className={`${formButton} ${editButton}`}
-                onClick={handleEditPassword}
-              >
-                <Edit2 size={16} />
-                비밀번호 변경
-              </button>
-            </div>
+          <Button variant="line" onClick={() => setOpenModal("nickname")}>
+            바꾸기
+          </Button>
+        </div>
+        <div className={styles.row}>
+          <div>
+            <dt>아이디</dt>
+            <dd>{user.userId}</dd>
           </div>
         </div>
-      </div>
+        <div className={styles.row}>
+          <div>
+            <dt>이메일</dt>
+            <dd>{user.email}</dd>
+          </div>
+        </div>
+        <div className={styles.row}>
+          <div>
+            <dt>비밀번호</dt>
+            <dd aria-label="가려져 있음">••••••••</dd>
+          </div>
+          <Button variant="line" onClick={() => setOpenModal("password")}>
+            바꾸기
+          </Button>
+        </div>
+      </dl>
 
-      {/* 닉네임 변경 모달 */}
-      <div className={modalWrapper}>
+      {openModal === "nickname" && (
         <NicknameChangeModal
-          isOpen={isNicknameModalOpen}
-          onClose={() => setIsNicknameModalOpen(false)}
-          currentNickname={user?.nickname}
+          currentNickname={user.nickname}
+          onClose={closeModal}
         />
-      </div>
-
-      {/* 비밀번호 변경 모달 */}
-      <div className={modalWrapper}>
-        <PasswordChangeModal
-          isOpen={isPasswordModalOpen}
-          onClose={() => setIsPasswordModalOpen(false)}
-        />
-      </div>
-    </SharedPageLayout>
+      )}
+      {openModal === "password" && <PasswordChangeModal onClose={closeModal} />}
+    </SubPage>
   );
 }

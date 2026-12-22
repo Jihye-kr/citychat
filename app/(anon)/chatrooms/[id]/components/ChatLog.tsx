@@ -1,305 +1,106 @@
 "use client";
 
-import { AdaptChatFromSupabase } from "./AdaptChatFromSupabase";
-import LoadingSpinner from "@/app/components/LoadingSpinner";
-import { useEffect, useRef, useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { ChatLogProps, Message } from "../types";
-import MessageText from "./MessageText";
+import { Fragment, useEffect, useMemo, useRef } from "react";
+import { ChatLogProps } from "../types";
+import { AdaptChatFromSupabase } from "./AdaptChatFromSupabase";
+import ChatMessage from "./ChatMessage";
 import styles from "./ChatLog.module.css";
-import {
-  CircleChevronLeft,
-  CircleChevronRight,
-  CornerDownRight,
-} from "lucide-react";
 
 export default function ChatLog({
   messages: incomingMessages,
   onReply,
+  canReply,
   currentUserId,
-  searchResultIds = [],
-  currentIndex = 0,
-  onNavigateSearchResult,
-}: ChatLogProps & {
-  searchResultIds?: number[];
-  currentIndex?: number;
-  onNavigateSearchResult?: (direction: "prev" | "next") => void;
-}) {
-  const adaptedMessages = useMemo(
+  searchKeyword,
+  searchResultIds,
+  currentIndex,
+}: ChatLogProps) {
+  const messages = useMemo(
     () => incomingMessages.map(AdaptChatFromSupabase),
     [incomingMessages]
   );
+  const messagesById = useMemo(
+    () => new Map(messages.map((msg) => [msg.id, msg])),
+    [messages]
+  );
+  const listRef = useRef<HTMLUListElement>(null);
+  const messageRefs = useRef(new Map<number, HTMLLIElement>());
+
+  // "내가 쓴 글"에서 넘어오면 그 글을 보여준다.
+  const targetChatId = Number(useSearchParams().get("chatId")) || null;
+  // 검색 결과는 최신순으로 오므로 화면 순서에 맞게 뒤에서부터 센다.
+  const currentResultId = searchResultIds.at(-1 - currentIndex) ?? null;
+
+  // 새 메시지가 오면 맨 아래로 내린다. 검색하는 동안에는 자리를 지킨다.
+  const isSearching = useRef(false);
+  isSearching.current = searchKeyword !== "";
   useEffect(() => {
-    setLoading(false);
-    const adapted = incomingMessages.map(AdaptChatFromSupabase);
-    setRenderedMessages(adapted);
-    setLoading(true);
-  }, [incomingMessages]);
-  const [loading, setLoading] = useState(true);
-  const highlightSet = new Set(searchResultIds);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const messageRefs = useRef<Map<number, HTMLLIElement | null>>(new Map());
-  const [renderedMessages, setRenderedMessages] = useState(adaptedMessages);
-  const [translated, setTranslated] = useState<Record<number, string>>({});
-  const [isTranslated, setIsTranslated] = useState<Record<number, boolean>>({});
-  const [scrollByReply, setScrollByReply] = useState(false);
-  const searchParams = useSearchParams();
-  const targetChatIdParam = searchParams.get("chatId");
+    if (isSearching.current) return;
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+  }, [messages]);
 
-  // 페이지 렌더링 시 채팅방 맨 아래로 강제 스크롤, 애니메이션 없이
   useEffect(() => {
-    if (searchResultIds.length === 0 && renderedMessages.length > 0) {
-      bottomRef.current?.scrollIntoView({ behavior: "auto" });
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [renderedMessages]);
+    if (targetChatId === null) return;
+    messageRefs.current.get(targetChatId)?.scrollIntoView({ block: "center" });
+  }, [messages, targetChatId]);
 
-  // ✅ 처음 렌더링 시 adaptedMessages를 렌더링에 세팅
   useEffect(() => {
-    // adaptedMessages가 새로 들어왔을 때만 렌더링
-    if (incomingMessages.length > renderedMessages.length) {
-      setLoading(false);
-      const newMessages = incomingMessages.slice(renderedMessages.length);
-      console.log("🔄 새 메시지 추가됨:", newMessages);
-      const newAdaptedMessages = newMessages.map(AdaptChatFromSupabase);
-      console.log("💡", newAdaptedMessages);
-      setRenderedMessages((prev) => [...prev, ...newAdaptedMessages]);
-    }
-    setLoading(true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [incomingMessages]);
+    if (currentResultId === null) return;
+    messageRefs.current
+      .get(currentResultId)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [currentResultId]);
 
-  // ✅ 검색 초기화 시도 adaptedMessages 사용
-  useEffect(() => {
-    if (searchResultIds.length === 0) {
-      setRenderedMessages(adaptedMessages);
-      setTimeout(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-      }, 100);
-    }
-  }, [searchResultIds, adaptedMessages]);
-
-  // 검색 결과 초기화 시 최신 채팅으로 복구
-  useEffect(() => {
-    if (searchResultIds.length === 0) {
-      setRenderedMessages(adaptedMessages);
-      setTimeout(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-      }, 100);
-    }
-  }, [searchResultIds, adaptedMessages]);
-
-  // 새 메시지 추가 시 맨 아래로 스크롤
-  useEffect(() => {
-    if (scrollByReply) {
-      setScrollByReply(false);
-      return;
-    }
-    if (searchResultIds.length > 0) {
-      return;
-    }
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [renderedMessages]);
-
-  //번역과 원본 토글 기능
-  const handleTranslateToggle = async (index: number, content: string) => {
-    if (isTranslated[index]) {
-      setIsTranslated((prev) => ({ ...prev, [index]: false }));
-    } else {
-      if (!translated[index]) {
-        const targetLang = /[가-힣]/.test(content) ? "en" : "ko";
-        const res = await fetch("/api/chat/translate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: content, targetLang }),
-        });
-        if (!res.ok) {
-          alert("번역하지 못했습니다. 잠시 후 다시 시도해주세요.");
-          return;
-        }
-        const data = await res.json();
-        setTranslated((prev) => ({ ...prev, [index]: data.translatedText }));
-      }
-      setIsTranslated((prev) => ({ ...prev, [index]: true }));
-    }
-  };
-
-  // 검색 결과로 스크롤 이동
-  useEffect(() => {
-    const reversed = [...searchResultIds].reverse();
-    const targetId = Number(reversed[currentIndex]);
-    setTimeout(() => {
-      const targetElement = messageRefs.current.get(targetId);
-      if (targetElement) {
-        targetElement.scrollIntoView({ behavior: "smooth", block: "center" });
-      } else {
-        // console.warn("❌ ref 없음:", targetId);
-      }
-    }, 100);
-  }, [currentIndex, searchResultIds]);
-
-  // 내가 작성한 메세지로 스크롤 이동
-  useEffect(() => {
-    if (!targetChatIdParam) return;
-    const targetChatId = Number(targetChatIdParam);
-    const targetElement = messageRefs.current.get(targetChatId);
-    if (targetElement) {
-      targetElement.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  }, [renderedMessages, targetChatIdParam]);
-
-  // 답장 시 해당 메세지로 스크롤 이동
-  const handleReplyWithScroll = (msg: Message) => {
-    const element = messageRefs.current.get(msg.id!);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "center" });
-      setScrollByReply(true);
-    }
-    onReply(msg); // 기존 reply 콜백 실행
-  };
-
-  //
   return (
-    <>
-      {loading ? (
-        <>
-          <ul className={styles.chatContainer}>
-            {renderedMessages.map((msg, i) => {
-              console.log("페이지 렌더링");
-              const isMe = msg.senderId === currentUserId;
-              const isHighlighted = highlightSet.has(msg.id!);
-              const formattedTime = msg.sentAt
-                ? new Date(msg.sentAt).toLocaleTimeString("ko-KR", {
-                  timeZone: "Asia/Seoul",
-                  hour: "numeric",
-                  minute: "numeric",
-                  hour12: true,
-                })
-                : "";
+    <ul ref={listRef} className={styles.list}>
+      {messages.map((msg, index) => {
+        const day = formatDay(msg.sentAt);
+        const previousDay = formatDay(messages[index - 1]?.sentAt);
 
-              return (
-                <li
-                  key={msg.id}
-                  ref={(el) => {
-                    if (msg.id != null && el) {
-                      const numericId = Number(msg.id);
-                      messageRefs.current.set(numericId, el);
-                    }
-                  }}
-                  className={`${styles.messageItem}`}
-                >
-                  <span className={styles.sender}>
-                    {isMe ? "" : msg.senderNickname ?? msg.sender}
-                  </span>
-                  {msg.replyToId != null &&
-                    (() => {
-                      const repliedToMsg = renderedMessages.find(
-                        (m) => m.id === msg.replyToId
-                      );
-                      if (!repliedToMsg) return null;
-
-                      return (
-                        <div
-                          className={`${styles.replyBox} ${
-                            isMe ? styles.replyRight : styles.replyLeft
-                          }`}
-                        >
-                          <div className={styles.replyContent}>
-                            <CornerDownRight
-                              size={10}
-                              color="#669cf4ff"
-                              className={styles.replyArrow}
-                            />
-                            <div className={styles.reply}>
-                              <div className={styles.replyTo}>
-                                {repliedToMsg.senderNickname}
-                              </div>
-                              <div>{repliedToMsg.content}</div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })()}
-
-                  <div
-                    className={`${styles.messageWrapper} ${
-                      isMe ? styles.myWrapper : styles.otherWrapper
-                    }`}
-                  >
-                    {isMe && (
-                      <div className={styles.myTranslateWrap}>
-                        <button
-                          onClick={() => handleTranslateToggle(i, msg.content)}
-                          className={styles.translateButton}
-                        >
-                          {isTranslated[i] ? "Original" : "Translate"}
-                        </button>
-                      </div>
-                    )}
-                    <span
-                      className={`${styles.messageContent} ${
-                        isMe ? styles.myMessage : styles.otherMessage
-                      } ${isHighlighted ? styles.highlighted : ""}`}
-                    >
-                      <span onClick={() => handleReplyWithScroll(msg)}>
-                        <MessageText
-                          content={
-                            isTranslated[i] && translated[i]
-                              ? translated[i]
-                              : msg.content
-                          }
-                        />
-                      </span>
-                      <span
-                        className={`${
-                          isMe ? styles.mytimestamp : styles.othertimestamp
-                        }`}
-                      >
-                        {formattedTime}
-                      </span>
-                    </span>
-                    {!isMe && currentUserId !== null && (
-                      <div className={styles.otherTranslateWrap}>
-                        <button
-                          onClick={() => handleTranslateToggle(i, msg.content)}
-                          className={styles.translateButton}
-                        >
-                          {isTranslated[i] ? "Original" : "Translate"}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-            <div ref={bottomRef} />
-          </ul>
-
-          {searchResultIds.length > 0 && (
-            <div className={styles.searchNav}>
-              <button
-                className={styles.button}
-                onClick={() => onNavigateSearchResult?.("prev")}
-              >
-                <CircleChevronLeft size={19} color="#669cf4ff" />
-              </button>
-              <span>
-                {currentIndex + 1} / {searchResultIds.length}
-              </span>
-              <button
-                className={styles.button}
-                onClick={() => onNavigateSearchResult?.("next")}
-              >
-                <CircleChevronRight size={19} color="#669cf4ff" />
-              </button>
-            </div>
-          )}
-        </>
-      ) : (
-        <LoadingSpinner size={10} /> // 또는 null을 주어 렌더 안되게 할 수도 있음
-      )}
-    </>
+        return (
+          <Fragment key={msg.id ?? `new-${index}`}>
+            {day && day !== previousDay && (
+              <li className={styles.day}>{day}</li>
+            )}
+            <li
+              ref={(element) => {
+                if (msg.id === undefined || !element) return;
+                const id = Number(msg.id);
+                messageRefs.current.set(id, element);
+                return () => {
+                  messageRefs.current.delete(id);
+                };
+              }}
+            >
+              <ChatMessage
+                msg={msg}
+                repliedTo={
+                  msg.replyToId == null
+                    ? undefined
+                    : messagesById.get(msg.replyToId)
+                }
+                isMine={currentUserId !== null && msg.senderId === currentUserId}
+                isCurrentResult={msg.id === (currentResultId ?? targetChatId)}
+                searchKeyword={searchKeyword}
+                canReply={canReply}
+                canTranslate={currentUserId !== null}
+                onReply={onReply}
+              />
+            </li>
+          </Fragment>
+        );
+      })}
+    </ul>
   );
 }
 
+function formatDay(sentAt?: string): string | null {
+  if (!sentAt) return null;
+  return new Date(sentAt).toLocaleDateString("ko-KR", {
+    timeZone: "Asia/Seoul",
+    month: "long",
+    day: "numeric",
+    weekday: "long",
+  });
+}

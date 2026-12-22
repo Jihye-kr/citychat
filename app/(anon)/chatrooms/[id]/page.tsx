@@ -7,12 +7,18 @@ import { Message, pMessage } from "./types";
 import styles from "./page.module.css";
 import ChatLog from "./components/ChatLog";
 import ChatInput from "./components/ChatInput";
-import TopTagList from "../../../components/TopTagList";
-import ChatSearch from "./components/ChatSearch";
-import ChatRoomInfo from "./components/ChatRoomInfo";
+import ChatRoomHeader from "./components/ChatRoomHeader";
+import EmptyRoom from "./components/EmptyRoom";
+import RoomSidebar from "./components/RoomSidebar";
+import SearchNav from "./components/SearchNav";
+import TopTagList from "@/app/components/TopTagList";
+import Icon from "@/app/components/ui/Icon";
 import { useUserStore } from "@/app/stores/useUserStore";
 import { useRoomAccess } from "@/app/hooks/useRoomAccess";
 import ReadOnlyNotice from "@/app/components/area/ReadOnlyNotice";
+import { getAreaByRoomId, TRIAL_ROOM } from "@/config/areas";
+
+const NO_RESULTS: number[] = [];
 
 export default function ChatRoom() {
   const params = useParams();
@@ -22,9 +28,11 @@ export default function ChatRoom() {
   const user = useUserStore((state) => state.user);
   const [messages, setMessages] = useState<Message[]>([]);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
-  const [searchResultIds, setSearchResultIds] = useState<number[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [searchKeyword, setSearchKeyword] = useState("");
+  const [searchResultIds, setSearchResultIds] = useState<number[] | null>(null);
   const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
-  const { access, refresh } = useRoomAccess(Number(roomId));
+  const { access, expiresAt, refresh } = useRoomAccess(Number(roomId));
 
   // 채팅방의 기록(log) 불러오기
   useEffect(() => {
@@ -35,6 +43,7 @@ export default function ChatRoom() {
       });
       const data: Message[] = await res.json();
       setMessages(data);
+      setIsLoaded(true);
     };
     fetchInitialMessages();
   }, [roomId]);
@@ -73,68 +82,89 @@ export default function ChatRoom() {
     socketRef.current?.emit("sendMessage", message);
   };
 
-  const handleReply = (msg: Message) => {
-    setSearchResultIds([]);
+  const isSearching = searchResultIds !== null;
+  const area = getAreaByRoomId(Number(roomId));
+
+  const startSearch = (keyword: string, ids: number[]) => {
+    setSearchKeyword(keyword);
+    setSearchResultIds(ids);
     setCurrentSearchIndex(0);
-    setReplyTo(msg);
+    setReplyTo(null);
+  };
+
+  const endSearch = () => {
+    setSearchKeyword("");
+    setSearchResultIds(null);
+    setCurrentSearchIndex(0);
+  };
+
+  const moveSearch = (step: 1 | -1) => {
+    const count = searchResultIds?.length ?? 0;
+    setCurrentSearchIndex((prev) => (prev + step + count) % count);
   };
 
   return (
-    <div className={styles.wrapper}>
-      <header className={styles.searchBox}>
-        <ChatSearch
-          onSearchStart={() => setReplyTo(null)}
-          onSearchResults={(ids) => {
-            setSearchResultIds(ids);
-            setCurrentSearchIndex(0);
-          }}
+    <div className={styles.layout}>
+      <RoomSidebar roomId={Number(roomId)} />
+      <main className={styles.room}>
+        <ChatRoomHeader
+          roomId={Number(roomId)}
+          access={access}
+          expiresAt={expiresAt}
+          onSearch={startSearch}
+          onSearchClose={endSearch}
         />
+        {access === "write" && Number(roomId) === TRIAL_ROOM.roomId && (
+          <p className={styles.banner}>
+            <Icon name="chat" size={18} />
+            어디서든 보내기와 답글을 써 볼 수 있어요.
+          </p>
+        )}
         <TopTagList
           roomId={Number(roomId)}
-          onSearchResults={(ids) => {
-            setSearchResultIds(ids);
-            setCurrentSearchIndex(0);
-            setReplyTo(null);
-          }}
+          selectedKeyword={searchKeyword}
+          onSelect={startSearch}
+          onClear={endSearch}
         />
-      </header>
-
-      <main className={styles.chatRoomContainer}>
-        <ChatRoomInfo roomId={roomId} />
-        <section className={styles.chatSection}>
+        {isLoaded && messages.length === 0 ? (
+          <EmptyRoom areaId={area?.id} />
+        ) : (
           <ChatLog
             messages={messages}
-            onReply={handleReply}
+            onReply={setReplyTo}
+            canReply={access === "write"}
             currentUserId={user?.id ?? null}
-            searchResultIds={searchResultIds}
+            searchKeyword={searchKeyword}
+            searchResultIds={searchResultIds ?? NO_RESULTS}
             currentIndex={currentSearchIndex}
-            onNavigateSearchResult={(direction) => {
-              setCurrentSearchIndex((prev) =>
-                direction === "prev"
-                  ? prev === 0
-                    ? searchResultIds.length - 1
-                    : prev - 1
-                  : prev === searchResultIds.length - 1
-                    ? 0
-                    : prev + 1
-              );
-            }}
           />
-        </section>
-        <footer className={styles.chatInputWrapper}>
-          {access === "write" && (
+        )}
+        <footer className={styles.footer}>
+          {isSearching ? (
+            <SearchNav
+              count={searchResultIds.length}
+              currentIndex={currentSearchIndex}
+              onMove={moveSearch}
+              onClose={endSearch}
+            />
+          ) : access === "write" ? (
             <ChatInput
+              key={roomId}
+              roomId={roomId}
               onSend={handleSend}
               replyTo={replyTo}
               onCancelReply={() => setReplyTo(null)}
             />
-          )}
-          {access === "read" && (
-            <ReadOnlyNotice roomId={Number(roomId)} onEntered={refresh} />
-          )}
+          ) : access === "read" ? (
+            <ReadOnlyNotice
+              key={expiresAt}
+              roomId={Number(roomId)}
+              isExpired={expiresAt !== null}
+              onEntered={refresh}
+            />
+          ) : null}
         </footer>
       </main>
     </div>
   );
 }
-

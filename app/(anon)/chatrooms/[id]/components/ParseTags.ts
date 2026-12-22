@@ -17,3 +17,17 @@ export function splitByTag(content: string): { text: string; isTag: boolean }[] 
     .map((text, index) => ({ text, isTag: index % 2 === 1 }))
     .filter(({ text }) => text !== "");
 }
+
+//검색어와 같은 부분을 나누는 함수 (대소문자 무시)
+export function splitByKeyword(
+  text: string,
+  keyword: string
+): { text: string; isMatch: boolean }[] {
+  if (!keyword) return [{ text, isMatch: false }];
+
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text
+    .split(new RegExp(`(${escaped})`, "i"))
+    .map((part, index) => ({ text: part, isMatch: index % 2 === 1 }))
+    .filter((part) => part.text !== "");
+}
