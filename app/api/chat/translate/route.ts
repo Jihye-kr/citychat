@@ -8,7 +8,7 @@ import { createClient } from "@/utils/supabase/server";
 
 // 글 번호만 받고 원문은 DB에서 읽는다. 채팅과 상관없는 글을 번역하는 데 쓰지 못하게 한다.
 export async function POST(req: NextRequest) {
-  const userId = getRequestUserId(req);
+  const userId = await getRequestUserId(req);
   if (userId === null) {
     return NextResponse.json(
       { error: "로그인이 필요합니다." },

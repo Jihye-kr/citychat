@@ -10,8 +10,6 @@ export async function GET(request: NextRequest) {
     const field = searchParams.get("field") as "userId" | "nickname" | "email";
     const value = searchParams.get("value");
 
-    console.log("field:", field, "value:", value);
-
     if (!field || !value) {
       return NextResponse.json(
         {

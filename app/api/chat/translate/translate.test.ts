@@ -6,6 +6,12 @@ import { TranslationRepository } from "@/backend/domain/repositories/Translation
 import { DAILY_TRANSLATION_LIMIT } from "@/config/translation";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/backend/infrastructure/repositories/SbUserRepository", () => ({
+  SbUserRepository: class {
+    findOneByCriteria = async ({ id }: { id: number }) => ({ id });
+  },
+}));
+vi.mock("@/utils/supabase/server", () => ({ createClient: async () => ({}) }));
 
 class FakeRepository implements TranslationRepository {
   chats = new Map([[1, "안녕하세요"], [2, "반가워요"]]);

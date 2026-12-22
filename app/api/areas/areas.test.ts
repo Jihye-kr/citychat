@@ -3,6 +3,12 @@ import { NextRequest } from "next/server";
 import jwt from "jsonwebtoken";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/backend/infrastructure/repositories/SbUserRepository", () => ({
+  SbUserRepository: class {
+    findOneByCriteria = async ({ id }: { id: number }) => ({ id });
+  },
+}));
+vi.mock("@/utils/supabase/server", () => ({ createClient: async () => ({}) }));
 
 const SECRET = "test-secret";
 let POST: typeof import("./enter/route").POST;
