@@ -42,7 +42,7 @@
   gap: 1rem;
 }
 
-.choices a,
+.areaItem a,
 .readOnly a {
   text-decoration: underline;
 }

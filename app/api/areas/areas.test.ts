@@ -85,4 +85,31 @@ describe("구역 입장", () => {
     const pass = (await enterYeouido(7)).split("=")[1];
     expect((await enter({ areaId: "yeouido" }, `Bearer ${pass}`)).status).toBe(401);
   });
+
+  it("체험 방은 입장권 없이도 로그인만 하면 쓸 수 있다", async () => {
+    expect(await checkPass(104, "", login(7))).toEqual({
+      canWrite: true,
+      expiresAt: null,
+    });
+    const res = await GET(
+      new NextRequest("http://localhost/api/areas/pass?roomId=104")
+    );
+    expect(res.status).toBe(401);
+  });
+});
+
+describe("번역", () => {
+  it("로그인하지 않으면 유료 API를 부르지 않는다", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    const { POST: translate } = await import("../chat/translate/route");
+    const res = await translate(
+      new NextRequest("http://localhost/api/chat/translate", {
+        method: "POST",
+        body: JSON.stringify({ text: "안녕", targetLang: "en" }),
+      })
+    );
+    expect(res.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock.mockRestore();
+  });
 });

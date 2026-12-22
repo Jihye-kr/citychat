@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AREAS, ENTRY_MARGIN_METERS, type Area } from "@/config/areas";
+import { AREAS, ENTRY_MARGIN_METERS, TRIAL_ROOM, type Area } from "@/config/areas";
 import { distanceToArea, judgePosition } from "./judgePosition";
 
 const at = (latitude: number, longitude: number, accuracy = 20) => ({
@@ -14,7 +14,6 @@ const square = (id: string, west: number): Area => ({
   name: id,
   description: "",
   roomId: 1,
-  signguCodes: [],
   boundary: [
     [west, 37.5],
     [west + 0.01, 37.5],
@@ -78,8 +77,9 @@ describe("judgePosition", () => {
 describe("구역 설정", () => {
   it("id와 방 번호가 겹치지 않고 기존 도시 방 번호(1~5)를 쓰지 않는다", () => {
     expect(new Set(AREAS.map((a) => a.id)).size).toBe(AREAS.length);
-    expect(new Set(AREAS.map((a) => a.roomId)).size).toBe(AREAS.length);
-    expect(AREAS.every((a) => a.roomId > 5)).toBe(true);
+    const roomIds = [...AREAS.map((a) => a.roomId), TRIAL_ROOM.roomId];
+    expect(new Set(roomIds).size).toBe(roomIds.length);
+    expect(roomIds.every((id) => id > 5)).toBe(true);
   });
 
   it.each([

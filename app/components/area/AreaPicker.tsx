@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AREAS } from "@/config/areas";
+import { AREAS, TRIAL_ROOM } from "@/config/areas";
 import { useAreaEntry } from "@/app/hooks/useAreaEntry";
 import { useUserStore } from "@/app/stores/useUserStore";
+import { useGoToSignin } from "@/app/hooks/useGoToSignin";
 import { ENTRY_MESSAGES, LOCATION_NOTICE } from "./entryMessages";
 import styles from "./area.module.css";
 
 export default function AreaPicker() {
   const router = useRouter();
   const user = useUserStore((state) => state.user);
+  const goToSignin = useGoToSignin();
   const { status, choices, start, enter } = useAreaEntry((roomId) =>
     router.push(`/chatrooms/${roomId}`)
   );
   const isBusy = status === "locating" || status === "entering";
 
   const handleStart = () => {
-    if (!user) return router.push("/signin");
+    if (!user) return goToSignin();
     start();
   };
 
@@ -33,6 +35,12 @@ export default function AreaPicker() {
       </button>
       <p className={styles.notice}>{LOCATION_NOTICE}</p>
       <p role="status">{ENTRY_MESSAGES[status]}</p>
+
+      {status === "signin" && (
+        <button className={styles.secondaryButton} onClick={goToSignin}>
+          로그인하기
+        </button>
+      )}
 
       {status === "choose" && (
         <div className={styles.choices}>
@@ -53,12 +61,14 @@ export default function AreaPicker() {
           <li key={area.id} className={styles.areaItem}>
             <h2>{area.name}</h2>
             <p>{area.description}</p>
-            <div className={styles.choices}>
-              <Link href={`/chatrooms/${area.roomId}`}>대화 읽기</Link>
-              <Link href={`/cities/1?area=${area.id}`}>근처 정보</Link>
-            </div>
+            <Link href={`/chatrooms/${area.roomId}`}>대화 읽기</Link>
           </li>
         ))}
+        <li className={styles.areaItem}>
+          <h2>{TRIAL_ROOM.name}</h2>
+          <p>{TRIAL_ROOM.description}</p>
+          <Link href={`/chatrooms/${TRIAL_ROOM.roomId}`}>들어가기</Link>
+        </li>
       </ul>
     </div>
   );

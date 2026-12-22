@@ -13,8 +13,6 @@ export interface Area {
   description: string;
   /** chat_rooms.id. 도시 번호와는 별개다. */
   roomId: number;
-  /** 관광 정보 조회에 쓰는 시군구 코드 */
-  signguCodes: readonly string[];
   /** 구역 경계. 마지막 점은 첫 점과 자동으로 이어진다. */
   boundary: readonly LngLat[];
 }
@@ -32,7 +30,6 @@ export const AREAS: readonly Area[] = [
     name: "강남역",
     description: "강남역, 신논현역, 논현역, 역삼역 일대",
     roomId: 101,
-    signguCodes: ["11680", "11650"],
     boundary: [
       [127.01983, 37.51068],
       [127.02282, 37.5115],
@@ -75,7 +72,6 @@ export const AREAS: readonly Area[] = [
     name: "명동·을지로",
     description: "명동, 을지로3가, 북창동, 남대문시장 일대",
     roomId: 102,
-    signguCodes: ["11140"],
     boundary: [
       [126.97564, 37.55927],
       [126.97666, 37.56267],
@@ -102,7 +98,6 @@ export const AREAS: readonly Area[] = [
     name: "여의도",
     description: "여의도역, 국회, 여의도한강공원 일대",
     roomId: 103,
-    signguCodes: ["11560"],
     boundary: [
       [126.90922, 37.53348],
       [126.91028, 37.53544],
@@ -127,6 +122,13 @@ export const AREAS: readonly Area[] = [
     ],
   },
 ];
+
+/** 로그인만 하면 위치 확인 없이 쓸 수 있는 방 */
+export const TRIAL_ROOM = {
+  roomId: 104,
+  name: "체험 방",
+  description: "어디에 있든 로그인하면 글을 써 볼 수 있어요.",
+} as const;
 
 export function getAreaById(areaId: unknown): Area | undefined {
   return AREAS.find((area) => area.id === areaId);

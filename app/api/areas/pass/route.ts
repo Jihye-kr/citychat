@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { TRIAL_ROOM } from "@/config/areas";
 import { areaPassCookieName, verifyAreaPass } from "@/utils/area/areaPass";
 import { getRequestUserId } from "@/utils/auth/getRequestUserId";
 
@@ -18,6 +19,10 @@ export async function GET(request: NextRequest) {
       { error: "roomId가 올바르지 않습니다." },
       { status: 400 }
     );
+  }
+
+  if (roomId === TRIAL_ROOM.roomId) {
+    return NextResponse.json({ canWrite: true, expiresAt: null });
   }
 
   const pass = verifyAreaPass(

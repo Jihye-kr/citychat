@@ -1,5 +1,4 @@
 import { cityRegionMap } from "./cityRegionMap";
-import { getAreaById } from "@/config/areas";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {
@@ -11,19 +10,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Invalid cityId" }, { status: 400 });
   }
 
-  const { areaCd } = region;
-  // 구역을 고르면 그 구역이 속한 시군구만 조회한다.
-  const area = getAreaById(searchParams.get("area"));
-  const signguList = area
-    ? area.signguCodes.map((signguCd) => ({ signguCd }))
-    : region.signguList;
+  const { areaCd, signguList } = region;
   const serviceKey = encodeURIComponent(process.env.TOUR_API_KEY || "");
   // 가장 최신의 정보 : 지난 달(이번 달은 정보 업데이트 전)
   const now = new Date();
   now.setMonth(now.getMonth() - 1);
   const baseYm =
     now.getFullYear().toString() + String(now.getMonth() + 1).padStart(2, "0");
-  // 시군구를 병렬 fetch
+  // 3개의 시군구를 병렬 fetch
   const results = await Promise.all(
     signguList.map(async ({ signguCd }: { signguCd: string }) => {
       const url = `https://apis.data.go.kr/B551011/TarRlteTarService1/areaBasedList1?serviceKey=${serviceKey}&numOfRows=10&pageNo=1&MobileOS=ETC&MobileApp=MyApp&_type=json&baseYm=${baseYm}&areaCd=${areaCd}&signguCd=${signguCd}`;

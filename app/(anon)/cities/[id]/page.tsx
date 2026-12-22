@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import TopTagList from "@/app/components/TopTagList";
 import CityLoader from "@/app/components/CityLoader";
 import SharedPageLayout from "@/app/SharedPageLayout";
@@ -10,7 +10,6 @@ import TourCard from "@/app/(anon)/cities/[id]/components/TourCard";
 import ChatButton from "@/app/(anon)/cities/[id]/components/ChatButton";
 import CategoryFilter from "@/app/(anon)/cities/[id]/components/CategoryFilter";
 import LoadingSpinner from "@/app/components/LoadingSpinner";
-import { getAreaById } from "@/config/areas";
 
 interface TourItem {
   rlteCtgrySclsNm: string;
@@ -30,8 +29,6 @@ export default function DetailPage() {
   const [hasMounted, setHasMounted] = useState(false);
   const params = useParams();
   const cityId = params.id as string;
-  const area = getAreaById(useSearchParams().get("area"));
-  const areaId = area?.id;
 
   const getCityById = useCityStore((state) => state.getCityById);
   const currentCity: City | undefined = getCityById(cityId);
@@ -46,9 +43,7 @@ export default function DetailPage() {
   useEffect(() => {
     const fetchTourData = async () => {
       try {
-        const res = await fetch(
-          `/api/tour?id=${cityId}${areaId ? `&area=${areaId}` : ""}`
-        );
+        const res = await fetch(`/api/tour?id=${cityId}`);
         const data: TourItem[] = await res.json();
         setTourList(data);
       } catch (err) {
@@ -56,7 +51,7 @@ export default function DetailPage() {
       }
     };
     fetchTourData();
-  }, [cityId, areaId]);
+  }, [cityId]);
 
   const categories = useMemo(() => {
     if (!tourList) return [];
@@ -79,7 +74,7 @@ export default function DetailPage() {
     <>
       {shouldLoadCity && <CityLoader />}
       {currentCity ? (
-        <SharedPageLayout title={area?.name ?? currentCity.name} imgUrl={currentCity.image}>
+        <SharedPageLayout title={currentCity.name} imgUrl={currentCity.image}>
           <div
             style={{
               display: "flex",
@@ -111,9 +106,9 @@ export default function DetailPage() {
                     marginRight: "2vw",
                   }}
                 >
-                  {area?.description ?? currentCity.description}
+                  {currentCity.description}
                 </p>
-                <ChatButton roomId={area?.roomId ?? Number(cityId)} />
+                <ChatButton cityId={cityId} />
               </header>
 
               {/* 인기 태그 */}
@@ -127,7 +122,7 @@ export default function DetailPage() {
                 }}
               >
                 <div style={{ height: "20%" }}>
-                  <TopTagList roomId={area?.roomId ?? Number(cityId)} />
+                  <TopTagList roomId={Number(cityId)} />
                 </div>
 
                 {/* 필터 및 카드 */}
