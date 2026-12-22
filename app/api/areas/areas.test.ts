@@ -2,6 +2,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import jwt from "jsonwebtoken";
 
+vi.mock("server-only", () => ({}));
+
 const SECRET = "test-secret";
 let POST: typeof import("./enter/route").POST;
 let GET: typeof import("./pass/route").GET;
@@ -105,7 +107,7 @@ describe("번역", () => {
     const res = await translate(
       new NextRequest("http://localhost/api/chat/translate", {
         method: "POST",
-        body: JSON.stringify({ text: "안녕", targetLang: "en" }),
+        body: JSON.stringify({ chatId: 1, targetLang: "en" }),
       })
     );
     expect(res.status).toBe(401);

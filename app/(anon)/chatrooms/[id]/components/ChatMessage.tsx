@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Icon from "@/app/components/ui/Icon";
 import { useToastStore } from "@/app/stores/useToastStore";
+import type { TargetLang } from "@/config/translation";
 import { Message } from "../types";
 import HideUserDialog from "./HideUserDialog";
 import MessageMenu from "./MessageMenu";
@@ -51,11 +52,14 @@ export default function ChatMessage({
     if (isTranslationShown) return setIsTranslationShown(false);
     if (translated === null) {
       try {
-        setTranslated(
-          await translate(msg.content, isForeign ? "ko" : "en")
+        setTranslated(await translate(msg.id, isForeign ? "ko" : "en"));
+      } catch (error) {
+        return showToast(
+          "warn",
+          error instanceof TranslationLimitError
+            ? "오늘 번역 횟수를 모두 썼어요. 내일 다시 쓸 수 있어요"
+            : "번역하지 못했어요. 잠시 뒤 다시 시도해 주세요"
         );
-      } catch {
-        return showToast("warn", "번역하지 못했어요. 잠시 뒤 다시 시도해 주세요");
       }
     }
     setIsTranslationShown(true);
@@ -141,12 +145,18 @@ export default function ChatMessage({
   );
 }
 
-async function translate(text: string, targetLang: string): Promise<string> {
+class TranslationLimitError extends Error {}
+
+async function translate(
+  chatId: number | undefined,
+  targetLang: TargetLang
+): Promise<string> {
   const res = await fetch("/api/chat/translate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, targetLang }),
+    body: JSON.stringify({ chatId: Number(chatId), targetLang }),
   });
+  if (res.status === 429) throw new TranslationLimitError();
   if (!res.ok) throw new Error("번역에 실패했습니다.");
 
   const { translatedText } = await res.json();
