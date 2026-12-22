@@ -7,7 +7,7 @@ import { UpdateUserRequestDto } from "@/backend/application/users/dtos/UpdateUse
 import { DeleteUserUsecase } from "@/backend/application/users/usecases/DeleteUserUsecase";
 import { AREAS } from "@/config/areas";
 import { areaPassCookieName } from "@/utils/area/areaPass";
-import { getRequestUserId } from "@/utils/auth/getRequestUserId";
+import { getRequestUserId } from "@/utils/auth/getRequestUser";
 
 // PATCH /api/users/me
 export async function PATCH(request: NextRequest) {

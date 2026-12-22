@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Header from "./components/Header";
+import LoginMark from "./components/session/LoginMark";
 import PageMotion from "./components/motion/PageMotion";
 import Toast from "./components/ui/Toast";
 import QueryProvider from "./providers/QueryProvider";
@@ -23,8 +24,14 @@ export default function MainLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className={`${logoFont.variable} ${bodyFont.variable}`}>
+    // LoginMark가 html에 data-user를 붙이므로 서버에서 그린 것과 다를 수 있다.
+    <html
+      lang="ko"
+      className={`${logoFont.variable} ${bodyFont.variable}`}
+      suppressHydrationWarning
+    >
       <body>
+        <LoginMark />
         <QueryProvider>
           <AuthGuard>
             <Header />

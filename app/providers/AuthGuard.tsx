@@ -1,8 +1,9 @@
 "use client";
 
 import { useUserStore } from "@/app/stores/useUserStore";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AUTH_CONFIG } from "@/config/auth";
 import { getReturnPath } from "@/utils/auth/returnPath";
 
@@ -15,6 +16,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
   const isLoggingOut = useUserStore((state) => state.isLoggingOut);
   const setLoggingOut = useUserStore((state) => state.setLoggingOut);
   const router = useRouter();
+  const queryClient = useQueryClient();
   const pathname = usePathname();
   const [isHydrated, setIsHydrated] = useState(false);
 
@@ -49,6 +51,18 @@ export default function AuthGuard({ children }: AuthGuardProps) {
       router.push(getReturnPath(window.location.search));
     }
   }, [user, pathname, router, isHydrated, isLoggingOut, setLoggingOut]);
+
+  // 로그인하거나 로그아웃하고 다른 화면으로 옮기면 앞서 받아 둔 화면과 데이터를 버린다.
+  // 그대로 두면 뒤로 갈 때 이전 로그인 상태로 그린 화면이 나온다.
+  const knownUserId = useRef<number | null>(undefined);
+  useEffect(() => {
+    const userId = useUserStore.getState().user?.id ?? null;
+    if (knownUserId.current !== undefined && knownUserId.current !== userId) {
+      if (userId === null) queryClient.clear();
+      router.refresh();
+    }
+    knownUserId.current = userId;
+  }, [pathname, router, queryClient]);
 
   return <>{children}</>;
 }

@@ -1,18 +1,18 @@
-.list {
+/* 뒤집어 쌓으면 스크립트가 없어도 처음부터 맨 아래가 보이고, 글이 적으면 아래쪽에 모인다. */
+.scroller {
   position: relative;
   display: flex;
   flex: 1;
-  flex-direction: column;
-  gap: 16px;
+  flex-direction: column-reverse;
   min-height: 0;
-  padding: 16px;
   overflow-y: auto;
 }
 
-/* 글이 적으면 아래쪽부터 쌓는다. */
-.list::before {
-  content: "";
-  margin-top: auto;
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
 }
 
 .day {

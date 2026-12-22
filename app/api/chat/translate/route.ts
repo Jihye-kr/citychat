@@ -3,7 +3,7 @@ import { TranslateChatUseCase } from "@/backend/application/translations/usecase
 import { SbTranslationRepository } from "@/backend/infrastructure/repositories/SbTranslationRepository";
 import { googleTranslate } from "@/backend/infrastructure/translators/googleTranslate";
 import { TARGET_LANGS } from "@/config/translation";
-import { getRequestUserId } from "@/utils/auth/getRequestUserId";
+import { getRequestUserId } from "@/utils/auth/getRequestUser";
 import { createClient } from "@/utils/supabase/server";
 
 // 글 번호만 받고 원문은 DB에서 읽는다. 채팅과 상관없는 글을 번역하는 데 쓰지 못하게 한다.

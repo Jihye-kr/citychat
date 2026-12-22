@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToastStore } from "@/app/stores/useToastStore";
 import type { ReportedChat } from "@/backend/domain/entities/ReportedChat";
+import { queryKeys } from "@/config/queryKeys";
 import type { ReportStatus } from "@/config/reports";
 
 const URL = "/api/admin/reports";
@@ -17,7 +18,7 @@ const getReportedChats = async (
 
 export const useReportedChats = (isHandled: boolean) =>
   useQuery({
-    queryKey: ["reported-chats", isHandled],
+    queryKey: queryKeys.reportedChats(isHandled),
     queryFn: () => getReportedChats(isHandled),
   });
 

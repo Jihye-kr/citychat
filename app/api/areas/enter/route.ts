@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AREA_PASS_SECONDS, getAreaById } from "@/config/areas";
 import { areaPassCookieName, issueAreaPass } from "@/utils/area/areaPass";
-import { getRequestUserId } from "@/utils/auth/getRequestUserId";
+import { getRequestUserId } from "@/utils/auth/getRequestUser";
 
 // 구역 판정은 브라우저가 하고, 서버는 구역 id만 받는다. 좌표는 받지 않는다.
 export async function POST(request: NextRequest) {

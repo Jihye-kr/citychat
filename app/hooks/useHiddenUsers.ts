@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCurrentUser } from "@/app/components/session/SessionProvider";
 import { useToastStore } from "@/app/stores/useToastStore";
-import { useUserStore } from "@/app/stores/useUserStore";
 import type { HiddenUser } from "@/backend/domain/entities/HiddenUser";
+import { queryKeys } from "@/config/queryKeys";
 
 const URL = "/api/user/hidden-users";
 
@@ -12,9 +13,9 @@ const getHiddenUsers = async (): Promise<HiddenUser[]> => {
 };
 
 export const useHiddenUsers = () => {
-  const userId = useUserStore((state) => state.user?.id);
+  const userId = useCurrentUser()?.id;
   return useQuery({
-    queryKey: ["hidden-users", userId],
+    queryKey: queryKeys.hiddenUsers(userId),
     queryFn: getHiddenUsers,
     enabled: userId !== undefined,
   });

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SbChatRepository } from "@/backend/infrastructure/repositories/SbChatRepository";
 import { createClient } from "@/utils/supabase/server";
 import { GetCurrentUserChatListUsecase } from "@/backend/application/chats/usecases/GetCurrentUserChatListUsecase";
-import { getRequestUserId } from "@/utils/auth/getRequestUserId";
+import { getRequestUserId } from "@/utils/auth/getRequestUser";
 import { GetChatListRequestDto } from "@/backend/application/chats/dtos/GetChatListRequestDto";
 
 export async function GET(request: NextRequest) {
