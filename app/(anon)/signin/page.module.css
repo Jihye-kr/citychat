@@ -46,12 +46,22 @@
   font-size: var(--size-sub);
 }
 
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--text-sub);
+  font-size: var(--size-sub);
+  text-align: center;
+}
+
 .links {
   color: var(--text-sub);
   text-align: center;
 }
 
-.form + .links {
+.demo + .links {
   margin-top: 16px;
 }
 

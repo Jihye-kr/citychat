@@ -4,6 +4,7 @@ import Button from "@/app/components/ui/Button";
 import { useSetReportStatus } from "@/app/hooks/useReportedChats";
 import type { ReportedChat } from "@/backend/domain/entities/ReportedChat";
 import { getRoomName } from "@/config/areas";
+import { fromDemoRoomId, isDemoRoomId } from "@/config/demo";
 import type { ReportStatus } from "@/config/reports";
 import styles from "./ReportedChatItem.module.css";
 
@@ -16,7 +17,8 @@ export default function ReportedChatItem({ chat }: { chat: ReportedChat }) {
   return (
     <li className={styles.item}>
       <div className={styles.meta}>
-        <strong>{getRoomName(chat.chatRoomId)}</strong>
+        <strong>{getRoomName(fromDemoRoomId(chat.chatRoomId))}
+          {isDemoRoomId(chat.chatRoomId) && " (시연)"}</strong>
         <time dateTime={chat.sentAt}>{formatSentAt(chat.sentAt)}</time>
         <span className={styles.count}>신고 {chat.reportCount}번</span>
       </div>

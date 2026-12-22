@@ -98,7 +98,7 @@ export default function AreaPicker() {
   }
 
   // 화면에 보이는 안내만 바꾼다. 쓸 수 있는지는 방에 들어갈 때 서버가 확인한다.
-  const isOperator = user?.userRole === "admin";
+  const hasEveryPass = user?.userRole === "admin" || user?.isDemoGuest;
 
   return (
     <TabPage
@@ -118,7 +118,7 @@ export default function AreaPicker() {
         title="동네 소식, 지금 바로"
         actions={
           <>
-            {!isOperator && (
+            {!hasEveryPass && (
               <Button icon="locate" onClick={handleStart}>
                 내 위치로 들어가기
               </Button>
@@ -129,7 +129,7 @@ export default function AreaPicker() {
           </>
         }
       >
-        {isOperator
+        {hasEveryPass
           ? "모든 동네 입장권이 있어요. 동네를 누르면 바로 쓸 수 있어요."
           : "교통, 먹거리, 행사 뭐든 좋아요. 그 지역 소식을 톡방에서 빠르게 나눠요."}
       </Hero>

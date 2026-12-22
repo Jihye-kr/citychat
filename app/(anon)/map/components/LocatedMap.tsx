@@ -39,7 +39,9 @@ export default function LocatedMap({
 }) {
   const router = usePageRouter();
   const isLoggedIn = useUserStore((state) => state.user !== null);
-  const isOperator = useUserStore((state) => state.user?.userRole === "admin");
+  const hasEveryPass = useUserStore(
+    ({ user }) => user?.userRole === "admin" || user?.isDemoGuest === true
+  );
   const showToast = useToastStore((state) => state.show);
   const goToSignin = useGoToSignin();
   const [position, setPosition] = useState<Position | null>(null);
@@ -109,7 +111,7 @@ export default function LocatedMap({
           </Button>
         </>
       ) : position ? (
-        <Distances position={position} isOperator={isOperator} />
+        <Distances position={position} hasEveryPass={hasEveryPass} />
       ) : (
         <>
           <Intro title="톡방은 이 세 곳에 있어요">
@@ -160,17 +162,17 @@ function Intro({ title, children }: { title: string; children: string }) {
 /** 동네 밖에 있을 때 동네마다 얼마나 먼지 보여준다. */
 function Distances({
   position,
-  isOperator,
+  hasEveryPass,
 }: {
   position: Position;
-  isOperator: boolean;
+  hasEveryPass: boolean;
 }) {
   const nearest = getNearestAreas(position);
 
   return (
     <>
       <Intro title={`${withSubject(nearest[0].area.name)} 가장 가까워요`}>
-        {isOperator
+        {hasEveryPass
           ? "모든 동네 입장권이 있어서 동네 밖에서도 쓸 수 있어요."
           : "지금은 동네 밖이라 읽기만 할 수 있어요."}
       </Intro>
