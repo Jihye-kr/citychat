@@ -31,7 +31,7 @@
   max-width: min(76vw, 480px);
   padding: 8px 12px;
   border-radius: 4px var(--radius-bubble) var(--radius-bubble);
-  background: var(--surface);
+  background: var(--ground);
   text-align: left;
   user-select: text;
 }
