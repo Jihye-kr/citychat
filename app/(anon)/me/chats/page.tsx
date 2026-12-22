@@ -3,16 +3,19 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
+import { getRoomFriend, ROOMS } from "@/app/components/area/rooms";
+import Avatar from "@/app/components/friends/Avatar";
+import Stage from "@/app/components/friends/Stage";
 import TabPage from "@/app/components/layout/TabPage";
 import Button, { ButtonLink } from "@/app/components/ui/Button";
 import Chip from "@/app/components/ui/Chip";
+import Hero from "@/app/components/ui/Hero";
+import Lines from "@/app/components/ui/Lines";
 import Spinner from "@/app/components/ui/Spinner";
 import { useGetCurrentUserChats } from "@/app/hooks/useGetCurrentUserChats";
-import { AREAS, getRoomName, TRIAL_ROOM } from "@/config/areas";
-import { formatTimeAgo } from "./formatTimeAgo";
+import { getRoomName } from "@/config/areas";
+import { formatSentAt } from "./formatSentAt";
 import styles from "./page.module.css";
-
-const ROOMS = [...AREAS, TRIAL_ROOM];
 
 export default function MyChatsPage() {
   const [roomId, setRoomId] = useState<number>();
@@ -32,10 +35,13 @@ export default function MyChatsPage() {
   }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const chats = data?.items ?? [];
+  const isEmpty = !isLoading && !isError && chats.length === 0;
 
   return (
-    <TabPage>
-      <h1 className={styles.title}>내가 쓴 글</h1>
+    <TabPage
+      backdrop={isEmpty && <Stage friend="myeongdong-euljiro" mood="side" />}
+    >
+      <Hero title="내가 쓴 글" />
       <div className={styles.filters}>
         <Chip
           selected={roomId === undefined}
@@ -64,15 +70,18 @@ export default function MyChatsPage() {
             다시 시도
           </Button>
         </div>
-      ) : chats.length === 0 ? (
+      ) : isEmpty ? (
         <div className={styles.empty}>
-          <h2>아직 쓴 글이 없어요</h2>
-          <p>방에서 쓴 글이 여기에 모여요. 누르면 원래 대화로 돌아가요.</p>
+          <h2>아직 올린 소식이 없어요</h2>
+          <p>
+            <Lines>
+              톡방에 쓴 글이 여기에 모여요. 누르면 그 대화로 돌아가요.
+            </Lines>
+          </p>
           <ButtonLink
-            variant="line"
             href={roomId === undefined ? "/" : `/chatrooms/${roomId}`}
           >
-            {roomId === undefined ? "구역 보기" : "대화 보기"}
+            톡방 보기
           </ButtonLink>
         </div>
       ) : (
@@ -83,11 +92,13 @@ export default function MyChatsPage() {
                 href={`/chatrooms/${chat.chatRoomId}?chatId=${chat.id}`}
                 className={styles.item}
               >
-                <span className={styles.meta}>
-                  <strong>{getRoomName(chat.chatRoomId)}</strong>
-                  {formatTimeAgo(chat.sentAt)}
+                <RoomAvatar roomId={chat.chatRoomId} />
+                <span className={styles.text}>
+                  <span className={styles.content}>{chat.content}</span>
+                  <span className={styles.meta}>
+                    {getRoomName(chat.chatRoomId)} · {formatSentAt(chat.sentAt)}
+                  </span>
                 </span>
-                {chat.content}
               </Link>
             </li>
           ))}
@@ -101,4 +112,9 @@ export default function MyChatsPage() {
       )}
     </TabPage>
   );
+}
+
+function RoomAvatar({ roomId }: { roomId: number }) {
+  const { friend, mood } = getRoomFriend(roomId);
+  return <Avatar look={{ id: friend, mood }} size={54} />;
 }

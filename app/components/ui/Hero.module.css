@@ -1,0 +1,15 @@
+.hero {
+  position: relative;
+}
+
+.lead {
+  margin-top: 8px;
+  color: var(--text-sub);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}

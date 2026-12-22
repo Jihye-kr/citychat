@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useToastStore } from "@/app/stores/useToastStore";
 import { searchMessages } from "./searchMessages";
 import Chip from "./ui/Chip";
-import { ROOM_CARDS } from "./area/RoomCard";
 import styles from "./TopTagList.module.css";
 
 interface TopTagListProps {
@@ -42,7 +41,7 @@ export default function TopTagList({
     try {
       onSelect(tag, await searchMessages(roomId, tag));
     } catch {
-      showToast("warn", "태그를 찾지 못했어요. 잠시 뒤 다시 시도해 주세요");
+      showToast("태그를 찾지 못했어요. 잠시 뒤 다시 시도해 주세요");
     }
   };
 
@@ -50,12 +49,8 @@ export default function TopTagList({
 
   return (
     <ul aria-label="인기 태그" className={styles.list}>
-      {tags.map((tag, index) => (
-        <li
-          key={tag}
-          data-tone={ROOM_CARDS[index % ROOM_CARDS.length].tone}
-          style={{ zIndex: tags.length - index }}
-        >
+      {tags.map((tag) => (
+        <li key={tag}>
           <Chip
             selected={tag === selectedKeyword}
             onClick={() => handleClick(tag)}

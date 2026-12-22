@@ -18,7 +18,7 @@ export default function SearchNav({
   return (
     <div className={styles.nav}>
       <p role="status">
-        {count === 0 ? "찾은 글이 없어요" : `${count}개 중 ${currentIndex + 1}번째`}
+        {count === 0 ? "찾는 글이 없어요" : `${count}개 중 ${currentIndex + 1}번째`}
       </p>
       {count > 1 && (
         <>

@@ -21,11 +21,22 @@
   padding: 0 8px;
 }
 
-.main {
+.titleBar h1 {
+  font-size: var(--size-name);
+}
+
+.body {
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 16px 20px 32px;
+}
+
+.main {
+  padding: 8px 20px 32px;
+}
+
+.withBackdrop .main {
+  padding-bottom: 0;
 }
 
 .tabs {
@@ -55,6 +66,11 @@
   font-weight: 500;
 }
 
+/* 메뉴끼리 옮겨 다닐 때 메뉴는 제자리에 남는다. */
+[data-move^="tab"] .tabs {
+  view-transition-name: tabs;
+}
+
 @media (min-width: 768px) {
   .page {
     min-height: calc(100dvh - var(--desktop-header));
@@ -80,12 +96,12 @@
     padding-top: 40px;
   }
 
-  .titleBar + .main {
+  .titleBar + .body .main {
     padding-top: 16px;
   }
 
-  .main.wide {
+  .wide .main {
     max-width: 1280px;
-    padding: 48px 40px 40px;
+    padding: 48px 40px 0;
   }
 }

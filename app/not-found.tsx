@@ -1,21 +1,17 @@
+import Stage from "./components/friends/Stage";
 import TabPage from "./components/layout/TabPage";
-import AreaArt from "./components/ui/AreaArt";
 import { ButtonLink } from "./components/ui/Button";
-import styles from "./not-found.module.css";
+import Hero from "./components/ui/Hero";
 
 export default function NotFound() {
   return (
-    <TabPage>
-      <h1 className={styles.title}>이 골목에는 아무것도 없어요</h1>
-      <p className={styles.lead}>주소가 바뀌었거나 없는 페이지예요.</p>
-      <div>
-        <ButtonLink href="/" icon="home">
-          구역 목록으로
-        </ButtonLink>
-      </div>
-      <div className={styles.art}>
-        <AreaArt areaId="myeongdong-euljiro" />
-      </div>
+    <TabPage backdrop={<Stage friend="cloud" mood="wow" height={440} />}>
+      <Hero
+        title="길을 잘못 들었어요"
+        actions={<ButtonLink href="/">톡방 보러 가기</ButtonLink>}
+      >
+        주소가 바뀌었거나 없는 화면이에요.
+      </Hero>
     </TabPage>
   );
 }

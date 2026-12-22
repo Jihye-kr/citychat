@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Button from "@/app/components/ui/Button";
 import Dialog from "@/app/components/ui/Dialog";
+import Lines from "@/app/components/ui/Lines";
 import TextField from "@/app/components/ui/TextField";
 import { useUpdateUser } from "@/app/hooks/useUpdateUser";
 import { useToastStore } from "@/app/stores/useToastStore";
@@ -35,7 +36,7 @@ export default function PasswordChangeModal({
       { currentPassword, newPassword },
       {
         onSuccess: () => {
-          showToast("check", "비밀번호를 바꿨어요");
+          showToast("비밀번호를 바꿨어요");
           onClose();
         },
         onError: (error) => setSubmitError(error.message),
@@ -45,7 +46,7 @@ export default function PasswordChangeModal({
 
   return (
     <Dialog
-      icon="edit"
+      friend={{ id: "cloud", mood: "dot" }}
       title="비밀번호 바꾸기"
       onClose={onClose}
       actions={
@@ -89,7 +90,7 @@ export default function PasswordChangeModal({
         />
         {submitError && (
           <p role="alert" className={styles.error}>
-            {submitError}
+            <Lines>{submitError}</Lines>
           </p>
         )}
       </div>

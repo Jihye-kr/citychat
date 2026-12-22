@@ -4,19 +4,32 @@ import type { FormEvent, KeyboardEvent } from "react";
 import Icon from "@/app/components/ui/Icon";
 import IconButton from "@/app/components/ui/IconButton";
 import { useDraftStore } from "@/app/stores/useDraftStore";
+import { TRIAL_ROOM } from "@/config/areas";
 import { ChatInputProps } from "../types";
 import { parseTags } from "./ParseTags";
 import styles from "./ChatInput.module.css";
+
+const MAX_LENGTH = 2000;
+/** 남은 글자가 이보다 적으면 몇 글자를 썼는지 보여준다. */
+const COUNT_FROM = 200;
 
 export default function ChatInput({
   roomId,
   onSend,
   replyTo,
   onCancelReply,
+  autoFocus,
 }: ChatInputProps) {
   const input = useDraftStore((state) => state.drafts[roomId] ?? "");
   const setDraft = useDraftStore((state) => state.setDraft);
   const updateInput = (value: string) => setDraft(roomId, value);
+
+  const remaining = MAX_LENGTH - input.length;
+
+  const placeholder =
+    Number(roomId) === TRIAL_ROOM.roomId
+      ? "아무 말이나 써 보세요"
+      : "지금 무슨 일 있어요?";
 
   const send = () => {
     if (!input.trim()) return;
@@ -59,9 +72,10 @@ export default function ChatInput({
       <div className={styles.row}>
         <textarea
           rows={1}
-          maxLength={2000}
+          autoFocus={autoFocus}
+          maxLength={MAX_LENGTH}
           aria-label="메시지"
-          placeholder={replyTo ? "답글 쓰기" : "메시지 쓰기"}
+          placeholder={replyTo ? "답글 쓰기" : placeholder}
           value={input}
           onChange={(event) => updateInput(event.target.value)}
           onKeyDown={handleKeyDown}
@@ -74,6 +88,11 @@ export default function ChatInput({
           disabled={!input.trim()}
         />
       </div>
+      {remaining <= COUNT_FROM && (
+        <p role="status" className={styles.count}>
+          {input.length.toLocaleString()} / {MAX_LENGTH.toLocaleString()}자
+        </p>
+      )}
     </form>
   );
 }

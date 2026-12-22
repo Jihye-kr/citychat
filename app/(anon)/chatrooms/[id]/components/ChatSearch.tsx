@@ -23,12 +23,12 @@ export default function ChatSearch({
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const trimmed = keyword.trim();
-    if (!trimmed) return showToast("search", "검색어를 적어 주세요");
+    if (!trimmed) return showToast("찾을 말을 적어 주세요");
 
     try {
       onResults(trimmed, await searchMessages(roomId, trimmed));
     } catch {
-      showToast("warn", "검색하지 못했어요. 잠시 뒤 다시 시도해 주세요");
+      showToast("검색하지 못했어요. 잠시 뒤 다시 시도해 주세요");
     }
   };
 
@@ -37,8 +37,8 @@ export default function ChatSearch({
       <IconButton icon="back" label="검색 닫기" onClick={onClose} />
       <input
         type="search"
-        aria-label="대화 검색"
-        placeholder="대화에서 찾기"
+        aria-label="지난 소식 찾기"
+        placeholder="지난 소식 찾기"
         value={keyword}
         onChange={(event) => setKeyword(event.target.value)}
         className={styles.input}

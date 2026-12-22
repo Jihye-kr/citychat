@@ -1,21 +1,20 @@
 .chip {
   position: relative;
   flex: none;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--tone, var(--line));
-  border-radius: 18px;
-  background: var(--tone, var(--surface));
-  color: var(--tone-text, var(--text-sub));
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--surface);
   font-size: var(--size-sub);
   white-space: nowrap;
 }
 
-/* 보이는 높이는 36px, 누를 수 있는 높이는 44px */
+/* 보이는 높이는 34px, 누를 수 있는 높이는 44px */
 .chip::after {
   content: "";
   position: absolute;
-  inset: -5px 0;
+  inset: -6px -3px;
 }
 
 .chip[aria-pressed="true"] {

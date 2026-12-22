@@ -9,17 +9,18 @@ import ChatLog from "./components/ChatLog";
 import ChatInput from "./components/ChatInput";
 import ChatRoomHeader from "./components/ChatRoomHeader";
 import EmptyRoom from "./components/EmptyRoom";
+import NoResults from "./components/NoResults";
 import RejectedNotice from "./components/RejectedNotice";
 import RoomSidebar from "./components/RoomSidebar";
 import SearchNav from "./components/SearchNav";
 import TopTagList from "@/app/components/TopTagList";
-import Icon from "@/app/components/ui/Icon";
+import Lines from "@/app/components/ui/Lines";
 import { useUserStore } from "@/app/stores/useUserStore";
 import { useHiddenUsers } from "@/app/hooks/useHiddenUsers";
 import { useRoomAccess } from "@/app/hooks/useRoomAccess";
 import { useDraftStore } from "@/app/stores/useDraftStore";
 import ReadOnlyNotice from "@/app/components/area/ReadOnlyNotice";
-import { getAreaByRoomId, TRIAL_ROOM } from "@/config/areas";
+import { TRIAL_ROOM } from "@/config/areas";
 
 const NO_RESULTS: number[] = [];
 const NO_MESSAGES: Message[] = [];
@@ -33,6 +34,8 @@ export default function ChatRoom() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState("");
   const [searchResultIds, setSearchResultIds] = useState<number[] | null>(null);
   const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
@@ -108,7 +111,6 @@ export default function ChatRoom() {
   };
 
   const isSearching = searchResultIds !== null;
-  const area = getAreaByRoomId(Number(roomId));
 
   const startSearch = (keyword: string, ids: number[]) => {
     setSearchKeyword(keyword);
@@ -123,6 +125,7 @@ export default function ChatRoom() {
   };
 
   const endSearch = () => {
+    setIsSearchOpen(false);
     setSearchKeyword("");
     setSearchResultIds(null);
     setCurrentSearchIndex(0);
@@ -141,13 +144,19 @@ export default function ChatRoom() {
           roomId={Number(roomId)}
           access={access}
           expiresAt={expiresAt}
+          isSearchOpen={isSearchOpen}
+          onSearchOpen={() => {
+            setIsSearchOpen(true);
+            setIsAsking(false);
+          }}
           onSearch={startSearch}
           onSearchClose={endSearch}
         />
         {access === "write" && Number(roomId) === TRIAL_ROOM.roomId && (
           <p className={styles.banner}>
-            <Icon name="chat" size={18} />
-            어디서든 보내기와 답글을 써 볼 수 있어요.
+            <Lines>
+              어디서든 글과 답글을 써 볼 수 있어요. 실제 동네 소식은 아니에요.
+            </Lines>
           </p>
         )}
         <TopTagList
@@ -157,7 +166,19 @@ export default function ChatRoom() {
           onClear={endSearch}
         />
         {isLoaded && visibleMessages.length === 0 ? (
-          <EmptyRoom areaId={area?.id} />
+          <EmptyRoom roomId={Number(roomId)} canWrite={access === "write"} />
+        ) : searchResultIds?.length === 0 ? (
+          <NoResults
+            keyword={searchKeyword}
+            onAsk={
+              access === "write"
+                ? () => {
+                  endSearch();
+                  setIsAsking(true);
+                }
+                : undefined
+            }
+          />
         ) : (
           <ChatLog
             messages={isHiddenLoading ? NO_MESSAGES : visibleMessages}
@@ -184,6 +205,7 @@ export default function ChatRoom() {
                 key={roomId}
                 roomId={roomId}
                 onSend={handleSend}
+                autoFocus={isAsking}
                 replyTo={replyTo}
                 onCancelReply={() => setReplyTo(null)}
               />

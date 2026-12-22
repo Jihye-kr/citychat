@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useToastStore } from "@/app/stores/useToastStore";
-import Icon from "./Icon";
+import Lines from "./Lines";
 import styles from "./Toast.module.css";
 
 const VISIBLE_MS = 4000;
@@ -22,8 +22,9 @@ export default function Toast() {
     <div role="status" className={styles.region}>
       {toast && (
         <p key={toast.id} className={styles.toast}>
-          <Icon name={toast.icon} size={18} />
-          {toast.text}
+          <span>
+            <Lines>{toast.text}</Lines>
+          </span>
           {toast.action && (
             <button
               type="button"

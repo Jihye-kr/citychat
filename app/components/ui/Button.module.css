@@ -10,6 +10,12 @@
   border-radius: calc(var(--control-height) / 2);
   font-size: var(--size-body);
   font-weight: 500;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .button:disabled {

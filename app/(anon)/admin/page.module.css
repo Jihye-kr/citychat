@@ -1,12 +1,7 @@
-.title {
-  font-size: var(--size-title);
-  line-height: 1.3;
-}
-
 .filters {
   display: flex;
-  gap: 8px;
-  margin: 20px 0 4px;
+  gap: 6px;
+  margin: 16px 0 0;
 }
 
 .empty {
@@ -15,8 +10,8 @@
   align-items: flex-start;
   gap: 4px;
   margin-top: 16px;
-  padding: 24px 16px;
-  border-radius: var(--radius);
+  padding: 18px;
+  border-radius: var(--radius-bubble);
   background: var(--ground);
 }
 

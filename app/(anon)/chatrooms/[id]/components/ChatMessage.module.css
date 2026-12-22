@@ -1,11 +1,21 @@
 .message {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  gap: 10px;
 }
 
 .mine {
+  justify-content: flex-end;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mine .column {
   align-items: flex-end;
 }
 
@@ -28,26 +38,50 @@
 
 .bubble {
   min-width: 0;
-  max-width: min(76vw, 480px);
-  padding: 9px 16px;
+  max-width: min(66vw, 480px);
   border-radius: var(--radius-bubble);
   background: var(--ground);
+}
+
+.mine .bubble {
+  /* 파란색 위에서는 태그와 작은 글자도 흰색으로 쓴다. */
+  --tag-color: var(--surface);
+  --quiet-color: var(--surface);
+  --divider: rgb(255 255 255 / 40%);
+
+  background: var(--mine);
+  color: var(--surface);
+}
+
+.content {
+  display: block;
+  padding: 9px 16px;
+  border-radius: inherit;
   text-align: left;
   user-select: text;
 }
 
-.mine .bubble {
-  /* 하늘색 위에서는 옅은 글자가 잘 안 보여 본문 색으로 쓴다. */
-  --tag-color: var(--text);
+button.content {
+  transition: transform 160ms var(--ease);
+}
 
-  background: var(--accent-soft);
+button.content:active {
+  transform: scale(0.98);
 }
 
 .current {
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text);
 }
 
 .hidden {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text-sub);
+}
+
+.mine .hidden {
+  background: none;
   color: var(--text-sub);
 }
 
@@ -56,13 +90,14 @@
   margin-bottom: 8px;
   padding-bottom: 8px;
   overflow: hidden;
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--divider, var(--line-strong));
   font-size: var(--size-sub);
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
 }
 
 .quote strong {
+  display: block;
   font-weight: 500;
 }
 
@@ -70,13 +105,29 @@
   display: block;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--line-strong);
-  color: var(--text-sub);
+  border-top: 1px solid var(--divider, var(--line-strong));
+  color: var(--quiet-color, var(--text-sub));
   font-size: var(--size-sub);
 }
 
-.mine .original {
-  color: var(--text);
+.clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+}
+
+.more {
+  display: none;
+  min-height: var(--control-height);
+  margin-top: -9px;
+  padding: 0 16px;
+  color: var(--tag-color, var(--link));
+  font-weight: 500;
+}
+
+[data-folded] .more {
+  display: block;
 }
 
 .time {

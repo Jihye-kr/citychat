@@ -1,0 +1,64 @@
+.pile {
+  position: relative;
+  flex: none;
+}
+
+/* 누르는 일은 뒤에 있는 친구가 받는다. 링크는 키보드와 화면 낭독기가 쓴다. */
+.label {
+  position: absolute;
+  color: var(--tone-text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.center {
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.right {
+  text-align: right;
+}
+
+.label a {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+}
+
+.label a:focus-visible {
+  outline-color: currentColor;
+}
+
+.name {
+  font-size: min(26px, 6.6vw);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.label [aria-current] .name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.description {
+  font-size: min(14px, 3.6vw);
+}
+
+.sidebar .name {
+  font-size: 22px;
+}
+
+.sidebar .description {
+  font-size: var(--size-sub);
+}
+
+.wide .name {
+  font-size: clamp(22px, 2.4vw, 34px);
+}
+
+.wide .description {
+  font-size: clamp(13px, 1.2vw, 16px);
+}

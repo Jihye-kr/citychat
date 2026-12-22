@@ -1,11 +1,12 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { usePageRouter } from "@/app/components/motion/usePageRouter";
 import { useUserStore } from "@/app/stores/useUserStore";
 
 /** 로그인 화면으로 보내고, 로그인하면 지금 화면으로 돌아오게 한다. */
 export function useGoToSignin() {
-  const router = useRouter();
+  const router = usePageRouter();
   const pathname = usePathname();
   const clearUser = useUserStore((state) => state.clearUser);
 

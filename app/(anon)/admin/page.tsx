@@ -18,7 +18,7 @@ export default function AdminPage() {
 
   return (
     <TabPage>
-      <h1 className={styles.title}>신고 확인</h1>
+      <h1>신고 확인</h1>
       <ReportedChats />
     </TabPage>
   );

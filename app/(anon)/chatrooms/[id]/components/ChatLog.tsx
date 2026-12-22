@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Fragment, useEffect, useMemo, useRef } from "react";
+import { Fragment, useEffect, useMemo, useRef, type UIEvent } from "react";
 import { ChatLogProps } from "../types";
 import { AdaptChatFromSupabase } from "./AdaptChatFromSupabase";
 import ChatMessage from "./ChatMessage";
@@ -40,6 +40,22 @@ export default function ChatLog({
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [messages]);
 
+  // 태그나 입력창이 나타나 목록이 낮아져도, 맨 아래를 보고 있었다면 마지막 글을 계속 보여준다.
+  const isAtBottom = useRef(true);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const observer = new ResizeObserver(() => {
+      if (isAtBottom.current) list.scrollTo({ top: list.scrollHeight });
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
+  const handleScroll = (event: UIEvent<HTMLUListElement>) => {
+    const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
+    isAtBottom.current = scrollHeight - scrollTop - clientHeight < 40;
+  };
+
   useEffect(() => {
     if (targetChatId === null) return;
     messageRefs.current.get(targetChatId)?.scrollIntoView({ block: "center" });
@@ -53,7 +69,7 @@ export default function ChatLog({
   }, [currentResultId]);
 
   return (
-    <ul ref={listRef} className={styles.list}>
+    <ul ref={listRef} className={styles.list} onScroll={handleScroll}>
       {messages.map((msg, index) => {
         const day = formatDay(msg.sentAt);
         const previousDay = formatDay(messages[index - 1]?.sentAt);

@@ -10,7 +10,7 @@ export default function NavLinks({ iconSize }: { iconSize: number }) {
   const isLoggedIn = useUserStore((state) => state.user !== null);
 
   const links: { href: string; label: string; icon: IconName }[] = [
-    { href: "/", label: "구역", icon: "home" },
+    { href: "/", label: "톡방", icon: "home" },
     { href: "/me/chats", label: "내가 쓴 글", icon: "chat" },
     isLoggedIn
       ? { href: "/me", label: "내 정보", icon: "user" }

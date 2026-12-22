@@ -1,3 +1,5 @@
+import { getRoomFriend } from "@/app/components/area/rooms";
+import Avatar from "@/app/components/friends/Avatar";
 import Button from "@/app/components/ui/Button";
 import { useSetReportStatus } from "@/app/hooks/useReportedChats";
 import type { ReportedChat } from "@/backend/domain/entities/ReportedChat";
@@ -7,6 +9,7 @@ import styles from "./ReportedChatItem.module.css";
 
 export default function ReportedChatItem({ chat }: { chat: ReportedChat }) {
   const { mutate, isPending } = useSetReportStatus();
+  const { friend, mood } = getRoomFriend(chat.chatRoomId);
   const setStatus = (status: ReportStatus) =>
     mutate({ chatId: chat.chatId, status });
 
@@ -17,11 +20,14 @@ export default function ReportedChatItem({ chat }: { chat: ReportedChat }) {
         <time dateTime={chat.sentAt}>{formatSentAt(chat.sentAt)}</time>
         <span className={styles.count}>신고 {chat.reportCount}번</span>
       </div>
-      <div>
-        <p className={styles.sender}>
-          {chat.senderNickname ?? "탈퇴한 사용자"}
-        </p>
-        <p className={styles.content}>{chat.content}</p>
+      <div className={styles.message}>
+        <Avatar look={{ id: friend, mood }} />
+        <div>
+          <p className={styles.sender}>
+            {chat.senderNickname ?? "탈퇴한 사용자"}
+          </p>
+          <p className={styles.content}>{chat.content}</p>
+        </div>
       </div>
       <div className={styles.actions}>
         {chat.status === "open" ? (

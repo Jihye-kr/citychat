@@ -10,6 +10,8 @@ import styles from "./PassCard.module.css";
 export default function PassCard({ area }: { area: Area }) {
   const { access, expiresAt } = useRoomAccess(area.roomId);
   const remaining = useRemainingTime(expiresAt);
+  // 확인하는 동안에는 자리만 채워, 입장권이 없다는 안내가 먼저 보이지 않게 한다.
+  if (access === "checking") return <span hidden />;
   if (access !== "write") return null;
 
   return (
@@ -18,14 +20,8 @@ export default function PassCard({ area }: { area: Area }) {
       data-tone={area.id}
       className={styles.card}
     >
-      <span>
-        <strong>{area.name}</strong>
-        쓰기 입장권
-      </span>
-      <span className={styles.remaining}>
-        <strong>{remaining}</strong>
-        남았어요
-      </span>
+      <strong>{area.name} 입장권</strong>
+      {remaining} 남음
     </Link>
   );
 }

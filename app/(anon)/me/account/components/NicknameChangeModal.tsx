@@ -40,7 +40,7 @@ export default function NicknameChangeModal({
       if (!res.ok) throw new Error();
       const { isDuplicate } = await res.json();
       setIsAvailable(!isDuplicate);
-      setError(isDuplicate ? "이미 쓰고 있는 닉네임이에요." : "");
+      setError(isDuplicate ? "이미 쓰고 있어요. 다른 닉네임으로 적어 주세요." : "");
     } catch {
       setError("중복 확인을 하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
     }
@@ -54,7 +54,7 @@ export default function NicknameChangeModal({
       { nickname },
       {
         onSuccess: () => {
-          showToast("check", "닉네임을 바꿨어요");
+          showToast("닉네임을 바꿨어요");
           onClose();
         },
         onError: (error) => setError(error.message),
@@ -64,7 +64,7 @@ export default function NicknameChangeModal({
 
   return (
     <Dialog
-      icon="edit"
+      friend={{ id: "cloud", mood: "happy" }}
       title="닉네임 바꾸기"
       onClose={onClose}
       actions={

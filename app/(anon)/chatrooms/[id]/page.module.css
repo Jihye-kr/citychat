@@ -11,12 +11,8 @@
 }
 
 .banner {
-  display: flex;
   flex: none;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 16px;
+  padding: 10px 20px;
   background: var(--ground);
   font-size: var(--size-sub);
 }
@@ -30,7 +26,7 @@
 @media (min-width: 768px) {
   .layout {
     display: grid;
-    grid-template-columns: 340px minmax(0, 1fr);
+    grid-template-columns: 360px minmax(0, 1fr);
     height: calc(100dvh - var(--desktop-header));
   }
 
@@ -42,6 +38,6 @@
 
 @media (min-width: 768px) and (max-width: 1023px) {
   .layout {
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
   }
 }

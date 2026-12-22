@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
-import Icon, { type IconName } from "./Icon";
+import { useId, type ReactNode } from "react";
+import Lines from "./Lines";
+import Sheet, { type SheetFriend } from "./Sheet";
 import styles from "./Dialog.module.css";
 
 interface DialogProps {
-  icon: IconName;
+  friend: SheetFriend;
   title: string;
   description?: string;
   /** 아래쪽 버튼. 왼쪽부터 그만두기, 진행하기 순서로 둔다. */
@@ -14,48 +15,38 @@ interface DialogProps {
   children?: ReactNode;
 }
 
-/** 알림창. 화면에 그려지는 동안 열려 있다. */
+/** 묻거나 알려주는 창. 화면에 그려지는 동안 열려 있다. */
 export default function Dialog({
-  icon,
+  friend,
   title,
   description,
   actions,
   onClose,
   children,
 }: DialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
 
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
-
   return (
-    <dialog
-      ref={ref}
-      className={styles.dialog}
+    <Sheet
+      friend={friend}
+      onClose={onClose}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-description` : undefined}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
+      head={
+        <>
+          <h2 id={`${id}-title`} className={styles.title}>
+            {title}
+          </h2>
+          {description && (
+            <p id={`${id}-description`} className={styles.description}>
+              <Lines>{description}</Lines>
+            </p>
+          )}
+        </>
+      }
     >
-      <div className={styles.head}>
-        <Icon name={icon} size={28} />
-      </div>
-      <div className={styles.body}>
-        <h2 id={`${id}-title`}>{title}</h2>
-        {description && (
-          <p id={`${id}-description`} className={styles.description}>
-            {description}
-          </p>
-        )}
-        {children}
-        <div className={styles.actions}>{actions}</div>
-      </div>
-    </dialog>
+      {children}
+      <div className={styles.actions}>{actions}</div>
+    </Sheet>
   );
 }

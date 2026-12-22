@@ -1,0 +1,53 @@
+.friends {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* 위로 당긴 머리가 잘리지 않게 한다. 옆과 아래는 .frame이 자른다. */
+  overflow: visible;
+  user-select: none;
+  /* 친구를 옆으로 당길 수 있고, 위아래로는 화면이 움직인다. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.friends[data-free] {
+  touch-action: none;
+}
+
+.friends g {
+  cursor: grab;
+}
+
+.friends g:active {
+  cursor: grabbing;
+}
+
+.tappable g {
+  cursor: pointer;
+}
+
+.part {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+  pointer-events: none;
+}
+
+.part[data-solid] {
+  fill: currentColor;
+  stroke: none;
+}
+
+.frame {
+  clip-path: inset(-160px 0 0);
+}
+
+.avatar {
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ground);
+}

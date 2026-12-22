@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/app/components/motion/usePageRouter";
 import { SignupRequestDto } from "@/backend/application/users/dtos/SignupRequestDto";
 import { SignupResponseDto } from "@/backend/application/users/dtos/SignupResponseDto";
 
@@ -21,7 +21,7 @@ const signup = async (data: SignupRequestDto): Promise<SignupResponseDto> => {
 };
 
 export const useSignup = () => {
-  const router = useRouter();
+  const router = usePageRouter();
 
   return useMutation({
     mutationFn: (params: SignupRequestDto) => {

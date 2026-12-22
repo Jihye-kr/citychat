@@ -13,9 +13,9 @@ export default function WithdrawModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog
-      icon="logout"
+      friend={{ id: "cloud", mood: "sad" }}
       title="citychat을 탈퇴할까요?"
-      description="쓴 글은 남고 이름은 '탈퇴한 사용자'로 바뀌어요. 계정은 되돌릴 수 없어요."
+      description="쓴 글은 남아요. 이름은 ‘탈퇴한 사용자’로 바뀌어요. 계정은 되돌릴 수 없어요."
       onClose={onClose}
       actions={
         <>

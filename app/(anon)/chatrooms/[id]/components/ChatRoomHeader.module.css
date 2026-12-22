@@ -1,63 +1,107 @@
 .header {
-  display: flex;
+  position: relative;
   flex: none;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 62px;
-  padding: 8px;
+  overflow: hidden;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
 
+.search {
+  display: flex;
+  align-items: center;
+  min-height: 62px;
+  padding: 8px;
+}
+
+.buttons {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: var(--control-height);
+  padding: 0 8px;
+  pointer-events: none;
+}
+
+.buttons > * {
+  pointer-events: auto;
+}
+
 .back {
   display: flex;
-  flex: none;
   align-items: center;
   justify-content: center;
   width: var(--control-height);
   height: var(--control-height);
 }
 
-/* 휴대폰에서는 방 이름을 버튼 아래 한 줄에 크게 쓴다. */
 .text {
-  display: flex;
-  order: 1;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  padding: 0 12px 8px;
+  position: relative;
+  padding: 0 20px 10px;
+  pointer-events: none;
 }
 
 .text h1 {
-  font-size: var(--size-title);
-  line-height: 1.2;
+  font-size: min(36px, 9.2vw);
 }
 
 .text p {
-  padding-bottom: 6px;
-  text-align: right;
+  min-height: 19px;
   color: var(--text-sub);
   font-size: var(--size-sub);
 }
 
-/* 넓은 화면과 키보드가 올라와 낮아진 화면에서는 한 줄로 줄인다. */
-@media (min-width: 768px), (max-height: 560px) {
+.friend {
+  position: absolute;
+  right: 52px;
+  bottom: 0;
+  width: 140px;
+}
+
+/* 키보드가 올라와 낮아진 화면에서는 한 줄로 줄인다. */
+@media (max-height: 560px) and (max-width: 767px) {
+  .buttons {
+    height: 60px;
+    align-items: center;
+  }
+
   .text {
-    flex: 1;
-    order: 0;
-    width: auto;
-    padding: 0 12px;
+    position: absolute;
+    inset: 0 auto auto 52px;
+    padding: 8px 0;
   }
 
   .text h1 {
-    font-size: var(--size-heading);
+    font-size: 20px;
+  }
+
+  .friend {
+    display: none;
   }
 }
 
 @media (min-width: 768px) {
+  .header {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    height: 120px;
+    padding: 0 32px 0 20px;
+  }
+
   .back {
     display: none;
+  }
+
+  .text {
+    padding-bottom: 0;
+  }
+
+  .text h1 {
+    font-size: 40px;
+  }
+
+  .friend {
+    right: 108px;
   }
 }
