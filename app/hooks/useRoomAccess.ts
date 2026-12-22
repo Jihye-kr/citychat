@@ -34,6 +34,8 @@ export function useRoomAccess(roomId: number) {
   }, [roomId, isLoggedIn]);
 
   useEffect(() => {
+    // 방이나 로그인 상태가 바뀌면 앞에서 확인한 결과를 보여주지 않는다.
+    setAccess("checking");
     refresh();
   }, [refresh]);
 

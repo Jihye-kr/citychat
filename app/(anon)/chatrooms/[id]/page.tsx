@@ -152,7 +152,7 @@ export default function ChatRoom() {
           onSearch={startSearch}
           onSearchClose={endSearch}
         />
-        {access === "write" && Number(roomId) === TRIAL_ROOM.roomId && (
+        {user && Number(roomId) === TRIAL_ROOM.roomId && (
           <p className={styles.banner}>
             <Lines>
               어디서든 글과 답글을 써 볼 수 있어요. 실제 동네 소식은 아니에요.
