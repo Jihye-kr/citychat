@@ -42,9 +42,6 @@ export default function ChatRoomInfo({ roomId }: ChatRoomInfoProps) {
   return (
     <div className={styles.city}>
       <div className={styles.cityName}>{roomInfo?.chatRoomName}</div>
-      <div className={styles.people}>
-        {roomInfo?.currentJoinNum} people participating
-      </div>
     </div>
   );
 }

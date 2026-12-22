@@ -4,6 +4,7 @@ import { useUserStore } from "@/app/stores/useUserStore";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AUTH_CONFIG } from "@/config/auth";
+import { getReturnPath } from "@/utils/auth/returnPath";
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -45,7 +46,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
       router.push("/signin");
     } else if (isAuthPath && user) {
       // 로그인/회원가입 페이지인데 이미 로그인한 경우
-      router.push("/");
+      router.push(getReturnPath(window.location.search));
     }
   }, [user, pathname, router, isHydrated, isLoggingOut, setLoggingOut]);
 

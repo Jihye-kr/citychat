@@ -20,10 +20,6 @@ const pages = [
 //  ─────── Cities의 드롭다운 항목 ───────
 const cityRegions = [
   { name: "서울", path: "/cities/1" },
-  { name: "부산", path: "/cities/2" },
-  { name: "대전", path: "/cities/3" },
-  { name: "강원", path: "/cities/4" },
-  { name: "제주", path: "/cities/5" },
 ];
 
 function Header() {

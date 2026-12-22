@@ -20,7 +20,7 @@ const ChatButton: React.FC<ChatButtonProps> = ({ cityId }) => {
   return (
     <div className={styles.buttonWrap}>
       <button className={styles.chatButton} onClick={handleClick}>
-        Start Chat
+        지난 대화 보기
       </button>
     </div>
   );

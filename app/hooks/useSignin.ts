@@ -2,6 +2,7 @@ import { SigninRequestDto } from "@/backend/application/auth/dtos/SigninRequestD
 import { SigninResponseDto } from "@/backend/application/auth/dtos/SigninResponseDto";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { getReturnPath } from "@/utils/auth/returnPath";
 
 const signin = async (data: SigninRequestDto): Promise<SigninResponseDto> => {
   const response = await fetch("/api/auth/signin", {
@@ -32,7 +33,7 @@ export const useSignin = () => {
       if (data.user) {
         console.log("hook에서 정보", data.user);
       }
-      router.push("/");
+      router.push(getReturnPath(window.location.search));
     },
     onError: (error) => {
       // 로그인 실패 시 처리

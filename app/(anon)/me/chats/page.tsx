@@ -8,6 +8,7 @@ import LoadingSpinner from "@/app/components/LoadingSpinner";
 import EmptyChatList from "./components/EmptyChatList";
 import { useRouter } from "next/navigation";
 import { useCityStore } from "@/app/stores/useCitystore";
+import { AREAS, TRIAL_ROOM } from "@/config/areas";
 
 const {
   ["page-container"]: pageContainer,
@@ -44,6 +45,11 @@ export default function MyChatPage() {
 
   const regions: RegionType[] = [
     { id: "all", name: "전체" },
+    ...[...AREAS, TRIAL_ROOM].map((room) => ({
+      id: String(room.roomId),
+      name: room.name,
+      chatroom_id: room.roomId,
+    })),
     ...cities
       .sort((a, b) => {
         return Number(a.id) - Number(b.id);

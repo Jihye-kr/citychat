@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getRequestUserId } from "@/utils/auth/getRequestUserId";
 
 export async function POST(req: NextRequest) {
+  if (getRequestUserId(req) === null) {
+    return NextResponse.json(
+      { error: "로그인이 필요합니다." },
+      { status: 401 }
+    );
+  }
+
   const { text, targetLang } = await req.json();
 
   const response = await fetch(
