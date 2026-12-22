@@ -3,6 +3,7 @@
 import { useState } from "react";
 import SubPage from "@/app/components/layout/SubPage";
 import Button from "@/app/components/ui/Button";
+import { useHiddenUsers } from "@/app/hooks/useHiddenUsers";
 import { useUserStore } from "@/app/stores/useUserStore";
 import HiddenUserList from "./components/HiddenUserList";
 import NicknameChangeModal from "./components/NicknameChangeModal";
@@ -12,6 +13,7 @@ import styles from "./page.module.css";
 
 export default function AccountPage() {
   const user = useUserStore((state) => state.user);
+  const { isLoading: isHiddenLoading } = useHiddenUsers();
   const [openModal, setOpenModal] = useState<
     "nickname" | "password" | "withdraw" | null
   >(null);
@@ -55,13 +57,16 @@ export default function AccountPage() {
         </div>
       </dl>
       <HiddenUserList />
-      <button
-        type="button"
-        className={styles.withdraw}
-        onClick={() => setOpenModal("withdraw")}
-      >
-        회원 탈퇴
-      </button>
+      {/* 위 목록의 길이가 정해진 뒤에 보여줘서, 누르려는 순간 밀리지 않게 한다. */}
+      {!isHiddenLoading && (
+        <button
+          type="button"
+          className={styles.withdraw}
+          onClick={() => setOpenModal("withdraw")}
+        >
+          회원 탈퇴
+        </button>
+      )}
 
       {openModal === "nickname" && (
         <NicknameChangeModal

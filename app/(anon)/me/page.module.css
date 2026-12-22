@@ -11,10 +11,29 @@
   background: var(--surface);
 }
 
+/* 입장권이 몇 장이든 높이가 같아서, 늦게 확인돼도 아래 메뉴가 밀리지 않는다. */
+.passes,
+.noPass {
+  height: 72px;
+}
+
 .passes {
   display: flex;
-  flex-direction: column;
   gap: 8px;
+}
+
+.passes:empty {
+  display: none;
+}
+
+/* 확인하는 동안에는 빈 자리만 보이고, 다 확인하면 한꺼번에 보인다. */
+.passes:has(> [hidden]) {
+  border-radius: var(--radius-bubble);
+  background: var(--ground);
+}
+
+.passes:has(> [hidden]) > * {
+  visibility: hidden;
 }
 
 .noPass {

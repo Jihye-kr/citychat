@@ -17,7 +17,11 @@
   font-size: var(--size-sub);
 }
 
+/* 쓸 수 있는지 확인하는 동안에도 입력창과 안내가 들어갈 높이를 지킨다. */
 .footer {
+  min-height: calc(
+    9px + var(--control-height) + max(16px, env(safe-area-inset-bottom))
+  );
   flex: none;
   border-top: 1px solid var(--line);
   background: var(--surface);

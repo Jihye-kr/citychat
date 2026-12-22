@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { TRIAL_ROOM } from "@/config/areas";
+import { getAreaByRoomId, TRIAL_ROOM } from "@/config/areas";
 import { areaPassCookieName, verifyAreaPass } from "@/utils/area/areaPass";
 import { getRequestUserId } from "@/utils/auth/getRequestUserId";
+import { isAdmin } from "@/utils/auth/isAdmin";
+import { createClient } from "@/utils/supabase/server";
 
 // 지금 이 방에 글을 쓸 수 있는지 알려준다.
 export async function GET(request: NextRequest) {
@@ -22,6 +24,11 @@ export async function GET(request: NextRequest) {
   }
 
   if (roomId === TRIAL_ROOM.roomId) {
+    return NextResponse.json({ canWrite: true, expiresAt: null });
+  }
+
+  // 운영자는 위치를 확인하지 않고 모든 구역에 쓸 수 있다.
+  if (getAreaByRoomId(roomId) && (await isAdmin(await createClient(), userId))) {
     return NextResponse.json({ canWrite: true, expiresAt: null });
   }
 

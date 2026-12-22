@@ -45,7 +45,8 @@ export default function TopTagList({
     }
   };
 
-  if (tags.length === 0) return null;
+  // 태그가 늦게 와도 대화가 밀리지 않게 자리를 남겨 둔다.
+  if (tags.length === 0) return <div className={styles.list} />;
 
   return (
     <ul aria-label="인기 태그" className={styles.list}>

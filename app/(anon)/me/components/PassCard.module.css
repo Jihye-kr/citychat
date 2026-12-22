@@ -1,15 +1,31 @@
 .card {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 50px;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
   padding: 0 18px;
   border-radius: var(--radius-bubble);
   background: var(--tone);
   color: var(--tone-text);
+  white-space: nowrap;
 }
 
 .card strong {
   font-weight: 500;
+}
+
+.card small {
+  font-size: var(--size-sub);
+}
+
+/* 세 장이 나란히 서면 좁아서 동네 이름과 시간만 적는다. */
+.card:first-child:nth-last-child(3),
+.card:first-child:nth-last-child(3) ~ .card {
+  padding: 0 10px;
+}
+
+.card:first-child:nth-last-child(3) .extra,
+.card:first-child:nth-last-child(3) ~ .card .extra {
+  display: none;
 }
