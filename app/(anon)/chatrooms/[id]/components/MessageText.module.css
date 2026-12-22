@@ -1,0 +1,11 @@
+.text {
+  white-space: pre-line;
+}
+
+.tag {
+  background-color: #cce4ff;
+  color: #0066cc;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-weight: bold;
+}
