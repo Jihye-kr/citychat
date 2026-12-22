@@ -1,0 +1,55 @@
+.card {
+  display: flex;
+  height: 124px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.art {
+  position: relative;
+  flex: 1;
+}
+
+.stub {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 184px;
+  padding: 0 16px;
+  border-left: 1px dashed var(--line-dashed);
+  background: var(--companion-soft);
+  color: var(--text-sub);
+  font-size: var(--size-sub);
+}
+
+.stub strong {
+  color: var(--text);
+  font-family: var(--font-title);
+  font-size: var(--size-name);
+  font-weight: 400;
+  word-spacing: -0.22em;
+}
+
+.stub::before,
+.stub::after {
+  content: "";
+  position: absolute;
+  left: -9px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.stub::before {
+  top: -9px;
+}
+
+.stub::after {
+  bottom: -9px;
+}

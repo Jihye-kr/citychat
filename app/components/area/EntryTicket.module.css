@@ -1,0 +1,90 @@
+.title {
+  font-size: var(--size-title);
+  line-height: 1.3;
+}
+
+.lead {
+  margin-top: 4px;
+  color: var(--text-sub);
+}
+
+.tickets {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.ticket {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.art {
+  position: relative;
+  height: 172px;
+}
+
+.stub {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 16px 16px;
+  border-top: 1px dashed var(--line-dashed);
+  background: var(--companion-soft);
+}
+
+.stub::before,
+.stub::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.stub::before {
+  left: -9px;
+}
+
+.stub::after {
+  right: -9px;
+}
+
+.stub p {
+  display: flex;
+  flex-direction: column;
+}
+
+.stub span {
+  font-size: var(--size-sub);
+}
+
+.stub strong {
+  font-family: var(--font-title);
+  font-size: var(--size-name);
+  font-weight: 400;
+  word-spacing: -0.22em;
+}
+
+@media (min-width: 768px) {
+  .tickets {
+    flex-direction: row;
+  }
+
+  .ticket {
+    flex: 1;
+    max-width: 560px;
+  }
+
+  .art {
+    height: 260px;
+  }
+}

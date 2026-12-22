@@ -1,95 +1,64 @@
 "use client";
 
-import { Hash } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useToastStore } from "@/app/stores/useToastStore";
+import { searchMessages } from "./searchMessages";
+import Chip from "./ui/Chip";
 import styles from "./TopTagList.module.css";
-import LoadingSpinner from "@/app/components/LoadingSpinner";
 
-interface TopTag {
-  tag: string;
-}
-
-interface Props {
+interface TopTagListProps {
   roomId: number;
-  onSearchResults?: (ids: number[]) => void;
+  /** 지금 찾고 있는 말. "#점심"처럼 태그와 같으면 그 태그가 눌린 모양이 된다. */
+  selectedKeyword: string;
+  onSelect: (keyword: string, ids: number[]) => void;
+  onClear: () => void;
 }
 
-export default function TopTagList({ roomId, onSearchResults }: Props) {
-  const [tags, setTags] = useState<TopTag[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+export default function TopTagList({
+  roomId,
+  selectedKeyword,
+  onSelect,
+  onClear,
+}: TopTagListProps) {
+  const [tags, setTags] = useState<string[]>([]);
+  const showToast = useToastStore((state) => state.show);
 
   useEffect(() => {
-    async function fetchTags() {
-      try {
-        const res = await fetch(`/api/chat/top-tags?roomId=${roomId}`);
-        const data = await res.json();
-        setTags(data);
-      } catch (err) {
-        console.error("🔥 태그 불러오기 실패:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchTags();
+    let isCurrent = true;
+    fetch(`/api/chat/top-tags?roomId=${roomId}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: { tag: string }[]) => {
+        if (isCurrent) setTags(data.map(({ tag }) => `#${tag}`));
+      })
+      .catch(() => {}); // 인기 태그는 없어도 대화를 읽을 수 있다.
+    return () => {
+      isCurrent = false;
+    };
   }, [roomId]);
 
-  // 태그 선택 시 ChatSearch로 검색
-  const handleTagClick = async (tag: string) => {
-    // 다시 선택하면 취소
-    if (selectedTag === tag) {
-      setSelectedTag(null);
-      onSearchResults?.([]);
-      return;
-    }
-    const encoded = encodeURIComponent(`#${tag}`);
+  const handleClick = async (tag: string) => {
+    if (tag === selectedKeyword) return onClear();
     try {
-      const res = await fetch(
-        `/api/chat/search?keyword=${encoded}&roomId=${roomId}`
-      );
-      const ids = await res.json();
-      const idArray = (ids as { id: number }[]).map((item) => item.id);
-      setSelectedTag(tag);
-      onSearchResults?.(idArray);
-    } catch (err) {
-      console.error("🔥 태그 검색 실패:", err);
+      onSelect(tag, await searchMessages(roomId, tag));
+    } catch {
+      showToast("warn", "태그를 찾지 못했어요. 잠시 뒤 다시 시도해 주세요");
     }
   };
 
-  if (loading)
-    return (
-      <div className={styles.loading}>
-        <LoadingSpinner size={10} />
-      </div>
-    );
-  if (tags.length === 0)
-    return (
-      <div className={styles.emptyContainer}>
-        <Hash size={18} />
-        <p>#해시태그를 보내보세요</p>
-      </div>
-    );
+  if (tags.length === 0) return null;
 
   return (
-    <div className={styles.wrapper}>
-      <div className={styles.titleWrap}>
-        <Hash size={18} color="#252a31" />
-        <h3 className={styles.title}> 인기 태그</h3>
-      </div>
-      <ul className={styles.tagList}>
-        {tags.map((tagObj, i) => (
-          <li
-            key={i}
-            onClick={() => handleTagClick(tagObj.tag)}
-            className={`${styles.tagItem} ${
-              selectedTag === tagObj.tag ? styles.selected : ""
-            }`}
+    <ul aria-label="인기 태그" className={styles.list}>
+      {tags.map((tag) => (
+        <li key={tag}>
+          <Chip
+            selected={tag === selectedKeyword}
+            onClick={() => handleClick(tag)}
           >
-            #{tagObj.tag}
-          </li>
-        ))}
-      </ul>
-    </div>
+            {tag}
+          </Chip>
+        </li>
+      ))}
+    </ul>
   );
 }
-

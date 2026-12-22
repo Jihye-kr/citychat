@@ -1,58 +1,84 @@
 "use client";
 
-import { useState, useRef, KeyboardEvent } from "react";
-import { parseTags } from "./ParseTags";
-import { ChatReply } from "./ChatReply";
+import { useState, type FormEvent, type KeyboardEvent } from "react";
+import Icon from "@/app/components/ui/Icon";
+import IconButton from "@/app/components/ui/IconButton";
 import { ChatInputProps } from "../types";
-import { SendHorizontal } from "lucide-react";
+import { parseTags } from "./ParseTags";
 import styles from "./ChatInput.module.css";
 
+// 입장권이 끝나 입력창이 사라져도 쓰던 글이 남도록 컴포넌트 밖에 둔다.
+const drafts = new Map<string, string>();
+
 export default function ChatInput({
+  roomId,
   onSend,
   replyTo,
   onCancelReply,
 }: ChatInputProps) {
-  const [input, setInput] = useState("");
-  const [isComposing, setIsComposing] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [input, setInput] = useState(() => drafts.get(roomId) ?? "");
 
-  const handleSend = () => {
-    if (!input.trim()) return;
-    const tags = parseTags(input);
-    onSend(input, tags, replyTo);
-    setInput("");
-    if (replyTo) onCancelReply();
-    setTimeout(() => {
-      textareaRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 0);
+  const updateInput = (value: string) => {
+    drafts.set(roomId, value);
+    setInput(value);
   };
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey && !isComposing) {
-      e.preventDefault();
-      handleSend();
+  const send = () => {
+    if (!input.trim()) return;
+    onSend(input, parseTags(input), replyTo);
+    updateInput("");
+    if (replyTo) onCancelReply();
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    send();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    // 한글 조합 중에 누른 Enter는 글자를 확정하는 것이라 보내지 않는다.
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      send();
     }
   };
 
   return (
-    <div className={styles.inputWrapper}>
-      {replyTo && <ChatReply msg={replyTo} onCancel={onCancelReply} />}
-      <div className={styles.inputArea}>
+    <form className={styles.form} onSubmit={handleSubmit}>
+      {replyTo && (
+        <div className={styles.reply}>
+          <Icon name="reply" size={18} />
+          <div className={styles.replyText}>
+            <p className={styles.replyName}>
+              {replyTo.senderNickname ?? replyTo.sender}에게 답글
+            </p>
+            <p className={styles.replyContent}>{replyTo.content}</p>
+          </div>
+          <IconButton icon="close" label="답글 취소" onClick={onCancelReply} />
+        </div>
+      )}
+      <div className={styles.row}>
         <textarea
-          ref={textareaRef}
+          rows={1}
+          maxLength={2000}
+          aria-label="메시지"
+          placeholder={replyTo ? "답글 쓰기" : "메시지 쓰기"}
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(event) => updateInput(event.target.value)}
           onKeyDown={handleKeyDown}
-          onCompositionStart={() => setIsComposing(true)}
-          onCompositionEnd={() => setIsComposing(false)}
-          placeholder="메시지를 입력하세요"
           className={styles.textarea}
         />
-        <button onClick={handleSend} className={styles.sendButton}>
-          <SendHorizontal size={15} />
-        </button>
+        <IconButton
+          type="submit"
+          icon="send"
+          label="보내기"
+          disabled={!input.trim()}
+        />
       </div>
-    </div>
+    </form>
   );
 }
-

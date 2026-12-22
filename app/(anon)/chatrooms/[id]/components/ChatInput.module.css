@@ -1,42 +1,55 @@
-.inputWrapper {
-  gap: 0.5rem;
-  width: 38vw;
-  display: flex;
-  flex-direction: column;
+.form {
+  padding: 8px 8px max(16px, env(safe-area-inset-bottom)) 16px;
 }
 
-.inputArea {
+.row {
   display: flex;
-  position: relative;
-  align-items: center;
+  align-items: flex-end;
+  gap: 4px;
 }
 
 .textarea {
-  width: 100%;
-  border: none;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-height);
+  max-height: 120px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--ground);
+  font-size: var(--size-input);
+  line-height: 24px;
   resize: none;
-  outline: none;
-  overflow: hidden;
-  min-height: 56px;
-  max-height: 200px;
-  font-size: 0.85rem;
-  border-radius: 24px;
-  color: rgb(97, 95, 95);
-  background-color: white;
-  padding: 20px 40px 12px 20px;
-  box-shadow: rgba(0, 0, 0, 0.1) 4px 4px 16px;
+  /* 지원하는 브라우저에서는 쓴 줄 수만큼 늘어난다. */
+  field-sizing: content;
 }
 
-.sendButton {
-  right: 1vw;
-  border: none;
+.textarea::placeholder {
+  color: var(--text-sub);
+  opacity: 1;
+}
+
+.reply {
   display: flex;
-  color: gray;
-  padding: 0.2rem;
-  cursor: pointer;
-  background: none;
-  position: absolute;
   align-items: center;
-  justify-content: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  color: var(--text-sub);
+  font-size: var(--size-sub);
 }
 
+.replyText {
+  flex: 1;
+  min-width: 0;
+}
+
+.replyName {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.replyContent {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

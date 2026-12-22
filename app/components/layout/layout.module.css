@@ -1,0 +1,91 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.logoBar,
+.titleBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 60px;
+}
+
+.logoBar {
+  padding: 0 20px;
+}
+
+.titleBar {
+  gap: 4px;
+  padding: 0 8px;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 20px 32px;
+}
+
+.tabs {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  padding: 4px 12px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.tabs a {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  color: var(--text-sub);
+  font-size: var(--size-sub);
+}
+
+.tabs a[aria-current] {
+  color: var(--text);
+  font-weight: 500;
+}
+
+@media (min-width: 768px) {
+  .page {
+    min-height: calc(100dvh - var(--desktop-header));
+  }
+
+  .logoBar,
+  .tabs {
+    display: none;
+  }
+
+  .titleBar,
+  .main {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .titleBar {
+    margin-top: 24px;
+  }
+
+  .main {
+    padding-top: 40px;
+  }
+
+  .titleBar + .main {
+    padding-top: 16px;
+  }
+
+  .main.wide {
+    max-width: 1280px;
+    padding: 48px 40px 40px;
+  }
+}

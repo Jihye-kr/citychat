@@ -1,0 +1,17 @@
+.button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius);
+}
+
+.button:disabled {
+  color: var(--text-sub);
+}
+
+.button[type="submit"]:not(:disabled) {
+  color: var(--accent);
+}

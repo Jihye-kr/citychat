@@ -1,0 +1,62 @@
+.sheet {
+  width: 100%;
+  max-width: none;
+  margin: auto 0 0;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sheet::backdrop {
+  background: var(--dim);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px max(24px, env(safe-area-inset-bottom));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+}
+
+.sender {
+  color: var(--text-sub);
+  font-size: var(--size-sub);
+  font-weight: 500;
+}
+
+.content {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  .sheet {
+    width: 360px;
+    margin: auto;
+    border-radius: 14px;
+  }
+}

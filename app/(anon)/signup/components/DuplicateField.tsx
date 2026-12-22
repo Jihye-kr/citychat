@@ -1,162 +1,81 @@
-import React, { useState, useEffect } from "react";
-import LoadingSpinner from "@/app/components/LoadingSpinner";
+"use client";
+
+import { useState } from "react";
+import Button from "@/app/components/ui/Button";
+import TextField from "@/app/components/ui/TextField";
 
 interface DuplicateFieldProps {
-  label: string;
   id: string;
-  name: string;
-  type: "text" | "email";
-  placeholder: string;
+  label: string;
+  field: "userId" | "nickname" | "email";
+  type?: "text" | "email";
+  autoComplete?: string;
   value: string;
   onChange: (value: string) => void;
-  field: "userId" | "nickname" | "email";
-  error?: string;
-  required?: boolean;
-  disabled?: boolean;
-  styles: Record<string, string>;
-  onDuplicateResult?: (
-    field: string,
-    isChecked: boolean,
-    isDuplicate: boolean
-  ) => void;
+  /** 형식이 잘못됐을 때의 안내 */
+  error: string;
+  isAvailable: boolean;
+  onAvailableChange: (isAvailable: boolean) => void;
 }
 
+/** 이미 쓰는 값인지 확인할 수 있는 입력칸 */
 export default function DuplicateField({
-  label,
   id,
-  name,
-  type,
-  placeholder,
+  label,
+  field,
+  type = "text",
+  autoComplete,
   value,
   onChange,
-  field,
-  error = "",
-  required = false,
-  disabled = false,
-  styles,
-  onDuplicateResult,
+  error,
+  isAvailable,
+  onAvailableChange,
 }: DuplicateFieldProps) {
-  const [duplicateStatus, setDuplicateStatus] = useState({
-    checked: false,
-    isDuplicate: false,
-    message: "",
-  });
   const [isChecking, setIsChecking] = useState(false);
+  const [checkError, setCheckError] = useState("");
 
-  // value가 변경되면 중복확인 상태 초기화
-  useEffect(() => {
-    setDuplicateStatus({ checked: false, isDuplicate: false, message: "" });
-    setIsChecking(false);
-    if (onDuplicateResult) {
-      onDuplicateResult(field, false, false);
-    }
-  }, [value, field, onDuplicateResult]);
-
-  async function handleDuplicateCheck() {
-    if (!value.trim()) {
-      setDuplicateStatus({
-        checked: true,
-        isDuplicate: true,
-        message: `${field === "userId" ? "아이디" : field === "nickname" ? "닉네임" : "이메일"}를 입력해주세요.`
-      });
-      return;
-    }
-
-    if (error) {
-      setDuplicateStatus({
-        checked: true,
-        isDuplicate: true,
-        message: "먼저 입력 오류를 수정해주세요."
-      });
-      return;
-    }
-
+  const checkDuplicate = async () => {
     setIsChecking(true);
-
     try {
-      const response = await fetch(
-        `/api/user/duplicate?field=${field}&value=${encodeURIComponent(value)}`
-      );
-      const result = await response.json();
-
-      setDuplicateStatus({
-        checked: true,
-        isDuplicate: result.isDuplicate,
-        message: result.message,
-      });
-
-      if (onDuplicateResult) {
-        onDuplicateResult(field, true, result.isDuplicate);
-      }
-    } catch (error) {
-      setDuplicateStatus({
-        checked: true,
-        isDuplicate: true,
-        message: error instanceof Error ? error.message : "중복 확인 중 오류가 발생했습니다.",
-      });
-
-      if (onDuplicateResult) {
-        onDuplicateResult(field, true, true);
-      }
+      const params = new URLSearchParams({ field, value });
+      const res = await fetch(`/api/user/duplicate?${params}`);
+      if (!res.ok) throw new Error();
+      const { isDuplicate } = await res.json();
+      onAvailableChange(!isDuplicate);
+      setCheckError(isDuplicate ? `이미 쓰고 있어요. 다른 ${label}로 적어 주세요.` : "");
+    } catch {
+      setCheckError("중복 확인을 하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
     } finally {
       setIsChecking(false);
     }
-  }
-  const {
-    ["form-group"]: formGroup,
-    ["form-label"]: formLabel,
-    ["form-input"]: formInput,
-    ["form-button"]: formButton,
-    ["input-row"]: inputRow,
-    ["duplicate-check-button"]: duplicateCheckButton,
-    ["duplicate-message"]: duplicateMessageClass,
-    ["duplicate-message-success"]: duplicateMessageSuccess,
-    ["duplicate-message-error"]: duplicateMessageError,
-  } = styles;
+  };
 
   return (
-    <>
-      <div className={formGroup}>
-        <label htmlFor={id} className={formLabel}>
-          {label}
-        </label>
-        <div className={inputRow}>
-          <input
-            type={type}
-            id={id}
-            name={name}
-            className={formInput}
-            placeholder={placeholder}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            required={required}
-            disabled={disabled}
-          />
-          <button
-            type="button"
-            className={`${formButton} ${duplicateCheckButton}`}
-            onClick={handleDuplicateCheck}
-            disabled={disabled || isChecking}
-          >
-            {isChecking ? <LoadingSpinner size={8} /> : "중복확인"}
-          </button>
-        </div>
-      </div>
-      <div className={formGroup}>
-        <p
-          className={`${duplicateMessageClass} ${
-            error
-              ? duplicateMessageError
-              : duplicateStatus.checked
-                ? duplicateStatus.isDuplicate
-                  ? duplicateMessageError
-                  : duplicateMessageSuccess
-                : ""
-          }`}
+    <TextField
+      id={id}
+      name={id}
+      type={type}
+      label={label}
+      autoComplete={autoComplete}
+      autoCapitalize="none"
+      value={value}
+      onChange={(event) => {
+        setCheckError("");
+        onChange(event.target.value);
+      }}
+      disabled={isChecking}
+      error={error || checkError}
+      hint={isAvailable ? "쓸 수 있어요." : undefined}
+      required
+      action={
+        <Button
+          variant="line"
+          onClick={checkDuplicate}
+          disabled={isChecking || !value || Boolean(error) || isAvailable}
         >
-          {error || (duplicateStatus.checked ? duplicateStatus.message : "")}
-        </p>
-      </div>
-    </>
+          중복 확인
+        </Button>
+      }
+    />
   );
 }

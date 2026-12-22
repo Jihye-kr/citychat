@@ -3,9 +3,13 @@
 }
 
 .tag {
-  background-color: #cce4ff;
-  color: #0066cc;
-  padding: 2px 4px;
-  border-radius: 4px;
-  font-weight: bold;
+  /* #과 태그 글자 사이에서 줄이 나뉘지 않게 한다. 긴 태그는 말풍선 안에서 줄을 바꾼다. */
+  display: inline-block;
+  max-width: 100%;
+  color: var(--accent);
+}
+
+.match {
+  background: var(--companion);
+  color: var(--text);
 }

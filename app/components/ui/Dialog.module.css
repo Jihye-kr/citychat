@@ -1,0 +1,48 @@
+.dialog {
+  --notch: 72px;
+  --hole: transparent 7.5px, #000 8px;
+
+  width: min(318px, calc(100vw - 32px));
+  margin: auto;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  /* 절취선 양쪽 끝을 둥글게 파낸다. */
+  mask:
+    radial-gradient(circle 8px at 0 var(--notch), var(--hole)),
+    radial-gradient(circle 8px at 100% var(--notch), var(--hole));
+  mask-composite: intersect;
+}
+
+.dialog::backdrop {
+  background: var(--dim);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--notch);
+  border-bottom: 1px dashed var(--line-dashed);
+  background: var(--companion-soft);
+  color: var(--accent);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+}
+
+.description {
+  color: var(--text-sub);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 16px;
+}

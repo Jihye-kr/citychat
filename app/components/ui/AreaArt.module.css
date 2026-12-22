@@ -1,0 +1,5 @@
+.art {
+  background: var(--art-sky);
+  object-fit: cover;
+  object-position: bottom;
+}
