@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SbHiddenUserRepository } from "@/backend/infrastructure/repositories/SbHiddenUserRepository";
-import { getRequestUserId } from "@/utils/auth/getRequestUserId";
+import { getRequestUserId } from "@/utils/auth/getRequestUser";
 import { isPositiveInt } from "@/utils/isPositiveInt";
 import { createClient } from "@/utils/supabase/server";
 

@@ -6,15 +6,10 @@ import { AUTH_CONFIG } from "@/config/auth";
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
-  // API 경로가 아닌 경우 통과
-  if (!pathname.startsWith("/api/")) {
-    return NextResponse.next();
-  }
-
-  // AUTH_CONFIG에서 인증이 필요한 API 경로들 확인
+  // AUTH_CONFIG에서 인증이 필요한 경로들 확인
   const isAuthRequiredPath = AUTH_CONFIG.authRequiredPaths.some(path => pathname.startsWith(path));
 
-  // 인증이 필요하지 않은 API 경로는 토큰 검증 없이 통과
+  // 인증이 필요하지 않은 경로는 토큰 검증 없이 통과
   if (!isAuthRequiredPath) {
     return NextResponse.next();
   }
@@ -23,7 +18,7 @@ export async function middleware(request: NextRequest) {
   const accessToken = request.cookies.get("access-token")?.value;
   const refreshToken = request.cookies.get("refresh-token")?.value;
 
-  console.log(`API 미들웨어 실행: ${pathname}`);
+  console.log(`미들웨어 실행: ${pathname}`);
   console.log("access 토큰:", accessToken ? `있음 (${accessToken.slice(0, 20)}...)` : "없음");
   console.log("refresh 토큰:", refreshToken ? `있음 (${refreshToken.slice(0, 20)}...)` : "없음");
 
@@ -93,5 +88,5 @@ export async function middleware(request: NextRequest) {
 
 // 미들웨어가 실행될 경로 패턴 설정
 export const config = {
-  matcher: "/api/:path*",
+  matcher: ["/api/:path*", "/me/:path*", "/admin", "/chatrooms/:path*"],
 };

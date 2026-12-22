@@ -51,6 +51,14 @@ html {
   color-scheme: light;
 }
 
+/* 누구에게 보일지. html의 data-user는 LoginMark가 화면이 그려지기 전에 붙인다. */
+html[data-user] [data-show-for="guest"],
+html:not([data-user]) [data-show-for="member"],
+html[data-user="admin"] [data-show-for="non-operator"],
+html:not([data-user="admin"]) [data-show-for="operator"] {
+  display: none;
+}
+
 body {
   overflow-x: hidden;
   background: var(--surface);

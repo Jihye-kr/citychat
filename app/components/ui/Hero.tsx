@@ -10,7 +10,7 @@ export default function Hero({
 }: {
   title: string;
   /** 제목 아래의 설명 */
-  children?: string;
+  children?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
@@ -18,7 +18,7 @@ export default function Hero({
       <h1>{title}</h1>
       {children && (
         <p className={styles.lead}>
-          <Lines>{children}</Lines>
+          {typeof children === "string" ? <Lines>{children}</Lines> : children}
         </p>
       )}
       {actions && <div className={styles.actions}>{actions}</div>}

@@ -1,225 +1,76 @@
-"use client";
+import { QueryClient } from "@tanstack/react-query";
+import { cookies } from "next/headers";
+import PageData from "@/app/components/session/PageData";
+import { GetRecentChatsUseCase } from "@/backend/application/chats/usecases/GetRecentChatUseCase";
+import { GetTopTagsByRoomId } from "@/backend/application/top-tags/usecases/GetTopTagsByRoomId";
+import { SbChatLogRepository } from "@/backend/infrastructure/repositories/SbChatLogRepository";
+import { SbHiddenUserRepository } from "@/backend/infrastructure/repositories/SbHiddenUserRepository";
+import { SbTopTagRepository } from "@/backend/infrastructure/repositories/SbTopTagRepository";
+import { queryKeys } from "@/config/queryKeys";
+import { getRoomPermission } from "@/utils/area/getRoomPermission";
+import { getSessionUser } from "@/utils/auth/getSessionUser";
+import { createClient } from "@/utils/supabase/server";
+import ChatRoom from "./components/ChatRoom";
+import type { Message } from "./types";
 
-import { useParams } from "next/navigation";
-import io, { Socket } from "socket.io-client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Message, pMessage, RejectedMessage } from "./types";
-import styles from "./page.module.css";
-import ChatLog from "./components/ChatLog";
-import ChatInput from "./components/ChatInput";
-import ChatRoomHeader from "./components/ChatRoomHeader";
-import EmptyRoom from "./components/EmptyRoom";
-import NoResults from "./components/NoResults";
-import RejectedNotice from "./components/RejectedNotice";
-import RoomSidebar from "./components/RoomSidebar";
-import SearchNav from "./components/SearchNav";
-import TopTagList from "@/app/components/TopTagList";
-import Lines from "@/app/components/ui/Lines";
-import { useUserStore } from "@/app/stores/useUserStore";
-import { useHiddenUsers } from "@/app/hooks/useHiddenUsers";
-import { useRoomAccess } from "@/app/hooks/useRoomAccess";
-import { useDraftStore } from "@/app/stores/useDraftStore";
-import ReadOnlyNotice from "@/app/components/area/ReadOnlyNotice";
-import { TRIAL_ROOM } from "@/config/areas";
+/** 화면과 함께 보내는 최근 글의 수. 앞선 글은 화면이 뜬 뒤에 이어서 가져온다. */
+const FIRST_MESSAGES = 50;
 
-const NO_RESULTS: number[] = [];
-const NO_MESSAGES: Message[] = [];
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ chatId?: string }>;
+}) {
+  const { id } = await params;
+  const { chatId } = await searchParams;
+  const roomId = Number(id);
+  const queryClient = new QueryClient();
 
-export default function ChatRoom() {
-  const params = useParams();
-  const roomId = params.id as string;
-  const socketRef = useRef<Socket | null>(null);
+  const loadUser = async () => {
+    const user = await getSessionUser();
+    if (!user) return null;
 
-  const user = useUserStore((state) => state.user);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [replyTo, setReplyTo] = useState<Message | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isAsking, setIsAsking] = useState(false);
-  const [searchKeyword, setSearchKeyword] = useState("");
-  const [searchResultIds, setSearchResultIds] = useState<number[] | null>(null);
-  const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
-  const { access, expiresAt, refresh } = useRoomAccess(Number(roomId));
-  const restoreDraft = useDraftStore((state) => state.restoreDraft);
-  const [rejectedRoomId, setRejectedRoomId] = useState<string | null>(null);
-  const lastSentReply = useRef<Message | null>(null);
-
-  // 숨긴 사람의 글도 messages에는 남겨 두고 화면에서만 뺀다.
-  const { data: hiddenUsers, isLoading: isHiddenLoading } = useHiddenUsers();
-  const visibleMessages = useMemo(() => {
-    const hiddenIds = new Set(hiddenUsers?.map(({ id }) => id));
-    return messages.filter(
-      ({ senderId }) => senderId === undefined || !hiddenIds.has(senderId)
+    queryClient.setQueryData(
+      queryKeys.roomAccess(user.id, roomId),
+      getRoomPermission(user, roomId, await cookies())
     );
-  }, [messages, hiddenUsers]);
-
-  // 채팅방의 기록(log) 불러오기
-  useEffect(() => {
-    const fetchInitialMessages = async () => {
-      const res = await fetch(`/api/chat/logs?roomId=${roomId}&days=30`, {
-        method: "GET",
-        credentials: "include",
-      });
-      const data: Message[] = await res.json();
-      setMessages(data);
-      setIsLoaded(true);
-    };
-    fetchInitialMessages();
-  }, [roomId]);
-
-  // 채팅 수신
-  useEffect(() => {
-    const socket = io(process.env.NEXT_PUBLIC_SOCKET_SERVER_URL!, {
-      query: { roomId },
+    const repository = new SbHiddenUserRepository(await createClient());
+    await queryClient.prefetchQuery({
+      queryKey: queryKeys.hiddenUsers(user.id),
+      queryFn: () => repository.getHiddenUsers(user.id),
     });
-    socketRef.current = socket;
-    socket.on("receiveMessage", (msg: pMessage) => {
-      const mappedMsg: Message = {
-        ...msg,
-        sentAt: msg.sent_at,
-      };
-      setMessages((prev) => [...prev, mappedMsg]);
-    });
-    socket.on("messageRejected", ({ content, replyToId }: RejectedMessage) => {
-      restoreDraft(roomId, content);
-      setRejectedRoomId(roomId);
-      if (replyToId !== null && lastSentReply.current?.id === replyToId) {
-        setReplyTo(lastSentReply.current);
-      }
-    });
-    return () => {
-      socket.disconnect();
-    };
-  }, [roomId, restoreDraft]);
-
-  // 채팅 송신
-  const handleSend = (
-    content: string,
-    tags: string[],
-    replyTo?: Message | null
-  ) => {
-    const message: Message = {
-      content,
-      tags,
-      sender: user?.nickname ?? "",
-      senderId: user?.id,
-      replyToId: replyTo?.id ?? null,
-    };
-    lastSentReply.current = replyTo ?? null;
-    setRejectedRoomId(null);
-    socketRef.current?.emit("sendMessage", message);
+    return user;
   };
 
-  const isSearching = searchResultIds !== null;
-
-  const startSearch = (keyword: string, ids: number[]) => {
-    setSearchKeyword(keyword);
-    // 화면에서 뺀 글은 검색 결과에서도 뺀다.
-    const visible = new Set(visibleMessages);
-    const excludedIds = new Set(
-      messages.filter((msg) => !visible.has(msg)).map(({ id }) => id)
+  const loadMessages = async (): Promise<Message[] | null> => {
+    const usecase = new GetRecentChatsUseCase(
+      new SbChatLogRepository(await createClient())
     );
-    setSearchResultIds(ids.filter((id) => !excludedIds.has(id)));
-    setCurrentSearchIndex(0);
-    setReplyTo(null);
+    const messages = await usecase
+      .execute({ chatRoomId: roomId, days: 30 })
+      .catch(() => null);
+    if (!messages) return null;
+    // 찾아온 글이 있으면 그 글까지 있어야 하므로 모두 보낸다.
+    const first = chatId ? messages : messages.slice(-FIRST_MESSAGES);
+    // 작성자는 senderNickname으로 보여준다. sender는 톡방 서버가 보낸 새 글에서 쓴다.
+    return first.map((chat) => ({ ...chat, sender: "" }));
   };
 
-  const endSearch = () => {
-    setIsSearchOpen(false);
-    setSearchKeyword("");
-    setSearchResultIds(null);
-    setCurrentSearchIndex(0);
-  };
-
-  const moveSearch = (step: 1 | -1) => {
-    const count = searchResultIds?.length ?? 0;
-    setCurrentSearchIndex((prev) => (prev + step + count) % count);
-  };
+  const [user, messages] = await Promise.all([
+    loadUser(),
+    loadMessages(),
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.topTags(roomId),
+      queryFn: () =>
+        new GetTopTagsByRoomId(new SbTopTagRepository()).execute(roomId),
+    }),
+  ]);
 
   return (
-    <div className={styles.layout}>
-      <RoomSidebar roomId={Number(roomId)} />
-      <main className={styles.room}>
-        <ChatRoomHeader
-          roomId={Number(roomId)}
-          access={access}
-          expiresAt={expiresAt}
-          isSearchOpen={isSearchOpen}
-          onSearchOpen={() => {
-            setIsSearchOpen(true);
-            setIsAsking(false);
-          }}
-          onSearch={startSearch}
-          onSearchClose={endSearch}
-        />
-        {user && Number(roomId) === TRIAL_ROOM.roomId && (
-          <p className={styles.banner}>
-            <Lines>
-              어디서든 글과 답글을 써 볼 수 있어요. 실제 동네 소식은 아니에요.
-            </Lines>
-          </p>
-        )}
-        <TopTagList
-          roomId={Number(roomId)}
-          selectedKeyword={searchKeyword}
-          onSelect={startSearch}
-          onClear={endSearch}
-        />
-        {isLoaded && visibleMessages.length === 0 ? (
-          <EmptyRoom roomId={Number(roomId)} canWrite={access === "write"} />
-        ) : searchResultIds?.length === 0 ? (
-          <NoResults
-            keyword={searchKeyword}
-            onAsk={
-              access === "write"
-                ? () => {
-                  endSearch();
-                  setIsAsking(true);
-                }
-                : undefined
-            }
-          />
-        ) : (
-          <ChatLog
-            messages={isHiddenLoading ? NO_MESSAGES : visibleMessages}
-            onReply={setReplyTo}
-            canReply={access === "write"}
-            currentUserId={user?.id ?? null}
-            searchKeyword={searchKeyword}
-            searchResultIds={searchResultIds ?? NO_RESULTS}
-            currentIndex={currentSearchIndex}
-          />
-        )}
-        <footer className={styles.footer}>
-          {isSearching ? (
-            <SearchNav
-              count={searchResultIds.length}
-              currentIndex={currentSearchIndex}
-              onMove={moveSearch}
-              onClose={endSearch}
-            />
-          ) : access === "write" ? (
-            <>
-              {rejectedRoomId === roomId && <RejectedNotice />}
-              <ChatInput
-                key={roomId}
-                roomId={roomId}
-                onSend={handleSend}
-                autoFocus={isAsking}
-                replyTo={replyTo}
-                onCancelReply={() => setReplyTo(null)}
-              />
-            </>
-          ) : access === "read" ? (
-            <ReadOnlyNotice
-              key={expiresAt}
-              roomId={Number(roomId)}
-              isExpired={expiresAt !== null}
-              onEntered={refresh}
-            />
-          ) : null}
-        </footer>
-      </main>
-    </div>
+    <PageData user={user} queryClient={queryClient}>
+      <ChatRoom key={id} roomId={id} initialMessages={messages} />
+    </PageData>
   );
 }

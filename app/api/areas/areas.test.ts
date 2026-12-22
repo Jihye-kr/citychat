@@ -5,14 +5,14 @@ import jwt from "jsonwebtoken";
 vi.mock("server-only", () => ({}));
 vi.mock("@/backend/infrastructure/repositories/SbUserRepository", () => ({
   SbUserRepository: class {
-    findOneByCriteria = async ({ id }: { id: number }) => ({ id });
+    findOneByCriteria = async ({ id }: { id: number }) => ({
+      id,
+      userRole: id === ADMIN_ID ? "admin" : "user",
+    });
   },
 }));
 vi.mock("@/utils/supabase/server", () => ({ createClient: async () => ({}) }));
 const ADMIN_ID = 1;
-vi.mock("@/utils/auth/isAdmin", () => ({
-  isAdmin: async (_: unknown, userId: number) => userId === ADMIN_ID,
-}));
 
 const SECRET = "test-secret";
 let POST: typeof import("./enter/route").POST;
