@@ -1,5 +1,5 @@
 import { User } from "@/backend/domain/entities/User";
-import { UserRepository } from "@/backend/domain/repositories/UserRepository";
+import { SignupConsent, UserRepository } from "@/backend/domain/repositories/UserRepository";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { GetUserCriteria } from "./criteria/GetUserCriteria";
 
@@ -72,8 +72,16 @@ export class SbUserRepository implements UserRepository {
     return query;
   }
 
-  async create(user: User): Promise<User> {
-    const userTableData = this.mapToUserTable(user);
+  async create(user: User, consent: SignupConsent): Promise<User> {
+    const agreedAt = consent.agreedAt.toISOString();
+    const userTableData = {
+      ...this.mapToUserTable(user),
+      age_confirmed_at: agreedAt,
+      terms_agreed_at: agreedAt,
+      terms_version: consent.termsVersion,
+      privacy_agreed_at: agreedAt,
+      privacy_version: consent.privacyVersion,
+    };
 
     const { data, error } = await this.supabase
       .from("users")
@@ -101,20 +109,13 @@ export class SbUserRepository implements UserRepository {
   }
 
   // 쓴 글이 남으므로 행은 지우지 않고 개인정보만 지운다.
-  async delete(id: number): Promise<void> {
-    const { error } = await this.supabase
-      .from("users")
-      .update({
-        user_id: null,
-        password: null,
-        nickname: null,
-        email: null,
-        deleted_flag: true,
-      })
-      .eq("id", id)
-      .eq("deleted_flag", false);
+  async delete(id: number): Promise<boolean> {
+    const { data, error } = await this.supabase.rpc("delete_account", {
+      p_user_id: id,
+    });
 
     if (error) throw new Error(error.message);
+    return data;
   }
 
   async findOneByCriteria(criteria: GetUserCriteria): Promise<User | null> {

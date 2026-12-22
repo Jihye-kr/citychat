@@ -3,6 +3,7 @@ export interface Clause {
   body: string;
 }
 
+// 내용을 고치면 config/legal.ts의 버전도 바꾼다.
 export const TERMS: Clause[] = [
   {
     heading: "서비스",
@@ -25,7 +26,7 @@ export const TERMS: Clause[] = [
 export const PRIVACY: Clause[] = [
   {
     heading: "모으는 정보",
-    body: "가입할 때 닉네임, 아이디, 이메일, 비밀번호를 받아요. 비밀번호는 원래 값을 알 수 없게 바꿔 저장해요. 방에 쓴 글과 쓴 시각, 신고한 글과 숨긴 사람도 저장해요.",
+    body: "가입할 때 닉네임, 아이디, 이메일, 비밀번호를 받아요. 비밀번호는 원래 값을 알 수 없게 바꿔 저장해요. 만 14세 이상이라고 확인하고 약관에 동의한 시각, 동의한 문서의 버전도 남겨요. 방에 쓴 글과 쓴 시각, 신고한 글과 숨긴 사람도 저장해요.",
   },
   {
     heading: "쓰는 곳",
@@ -38,5 +39,9 @@ export const PRIVACY: Clause[] = [
   {
     heading: "맡기는 곳",
     body: "계정과 글은 Supabase에 저장해요. 번역하기를 누르면 그 글의 내용을 Google Cloud Translation에 보내고, 번역 결과는 저장해 다른 사람에게도 보여줘요. 하루 번역 횟수도 저장해요.",
+  },
+  {
+    heading: "탈퇴",
+    body: "탈퇴하면 닉네임, 아이디, 이메일, 비밀번호, 숨긴 사람 목록, 번역 횟수를 지워요. 쓴 글과 그 번역, 신고 기록은 남고 이름은 '탈퇴한 사용자'로 바뀌어요. 글 안에 직접 적은 개인정보는 자동으로 지워지지 않아요.",
   },
 ];

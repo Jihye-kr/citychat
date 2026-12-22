@@ -5,7 +5,7 @@ import { getRequestUserId } from "@/utils/auth/getRequestUserId";
 
 // 지금 이 방에 글을 쓸 수 있는지 알려준다.
 export async function GET(request: NextRequest) {
-  const userId = getRequestUserId(request);
+  const userId = await getRequestUserId(request);
   if (userId === null) {
     return NextResponse.json(
       { error: "로그인이 필요합니다." },

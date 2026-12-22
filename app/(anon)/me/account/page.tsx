@@ -7,13 +7,14 @@ import { useUserStore } from "@/app/stores/useUserStore";
 import HiddenUserList from "./components/HiddenUserList";
 import NicknameChangeModal from "./components/NicknameChangeModal";
 import PasswordChangeModal from "./components/PasswordChangeModal";
+import WithdrawModal from "./components/WithdrawModal";
 import styles from "./page.module.css";
 
 export default function AccountPage() {
   const user = useUserStore((state) => state.user);
-  const [openModal, setOpenModal] = useState<"nickname" | "password" | null>(
-    null
-  );
+  const [openModal, setOpenModal] = useState<
+    "nickname" | "password" | "withdraw" | null
+  >(null);
   const closeModal = () => setOpenModal(null);
 
   // 로그인하지 않았으면 AuthGuard가 로그인 화면으로 보낸다.
@@ -54,6 +55,13 @@ export default function AccountPage() {
         </div>
       </dl>
       <HiddenUserList />
+      <button
+        type="button"
+        className={styles.withdraw}
+        onClick={() => setOpenModal("withdraw")}
+      >
+        회원 탈퇴
+      </button>
 
       {openModal === "nickname" && (
         <NicknameChangeModal
@@ -62,6 +70,7 @@ export default function AccountPage() {
         />
       )}
       {openModal === "password" && <PasswordChangeModal onClose={closeModal} />}
+      {openModal === "withdraw" && <WithdrawModal onClose={closeModal} />}
     </SubPage>
   );
 }
