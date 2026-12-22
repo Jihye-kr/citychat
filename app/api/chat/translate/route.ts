@@ -1,39 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
+import { TranslateChatUseCase } from "@/backend/application/translations/usecases/TranslateChatUseCase";
+import { SbTranslationRepository } from "@/backend/infrastructure/repositories/SbTranslationRepository";
+import { googleTranslate } from "@/backend/infrastructure/translators/googleTranslate";
+import { TARGET_LANGS } from "@/config/translation";
 import { getRequestUserId } from "@/utils/auth/getRequestUserId";
+import { createClient } from "@/utils/supabase/server";
 
+// 글 번호만 받고 원문은 DB에서 읽는다. 채팅과 상관없는 글을 번역하는 데 쓰지 못하게 한다.
 export async function POST(req: NextRequest) {
-  if (getRequestUserId(req) === null) {
+  const userId = getRequestUserId(req);
+  if (userId === null) {
     return NextResponse.json(
       { error: "로그인이 필요합니다." },
       { status: 401 }
     );
   }
 
-  const { text, targetLang } = await req.json();
-
-  const response = await fetch(
-    `https://translation.googleapis.com/language/translate/v2?key=${process.env.NEXT_PUBLIC_GOOGLE_API_KEY}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        q: text,
-        target: targetLang,
-        format: "text",
-      }),
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
+  const body = await req.json().catch(() => null);
+  const chatId = body?.chatId;
+  const targetLang = TARGET_LANGS.find((lang) => lang === body?.targetLang);
+  if (!Number.isSafeInteger(chatId) || chatId <= 0 || !targetLang) {
     return NextResponse.json(
-      { error: data.error.message },
-      { status: response.status }
+      { error: "chatId나 targetLang이 올바르지 않습니다." },
+      { status: 400 }
     );
   }
 
-  return NextResponse.json({
-    translatedText: data.data.translations[0].translatedText,
-  });
+  try {
+    const useCase = new TranslateChatUseCase(
+      new SbTranslationRepository(await createClient()),
+      googleTranslate
+    );
+    const result = await useCase.execute(userId, chatId, targetLang);
+
+    if (result.status === "not-found") {
+      return NextResponse.json({ error: "없는 글입니다." }, { status: 404 });
+    }
+    if (result.status === "limit-reached") {
+      return NextResponse.json(
+        { error: "오늘 번역 횟수를 모두 썼습니다." },
+        { status: 429 }
+      );
+    }
+    return NextResponse.json({ translatedText: result.translatedText });
+  } catch (error) {
+    console.error("번역 실패:", error);
+    return NextResponse.json(
+      { error: "번역하지 못했습니다." },
+      { status: 502 }
+    );
+  }
 }
