@@ -2,20 +2,21 @@
 
 import { useEffect } from "react";
 import { useCityStore } from "../stores/useCitystore";
-import { SbCityRepository } from "@/backend/infrastructure/repositories/SbCityRepository";
-import { GetCityListUseCase } from "@/backend/application/cities/usecases/GetCityListUseCase";
 
 export default function CityLoader() {
   const addCities = useCityStore((state) => state.addCities);
 
   useEffect(() => {
     const loadCities = async () => {
-      const useCase = new GetCityListUseCase(new SbCityRepository());
-      const cities = (await useCase.execute()).map((city) => ({
-        ...city,
-        id: String(city.id),
-      }));
-      addCities(cities);
+      try {
+        const response = await fetch("/api/cities");
+        if (!response.ok) {
+          throw new Error(`도시 정보 요청 실패: ${response.status}`);
+        }
+        addCities(await response.json());
+      } catch (error) {
+        console.error("도시 정보를 불러오지 못했습니다.", error);
+      }
     };
     loadCities();
   }, [addCities]);
