@@ -1,32 +1,23 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import "server-only";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
+// 서버 전용 클라이언트. SUPABASE_SERVICE_ROLE_KEY는 RLS를 우회하므로
+// NEXT_PUBLIC_ 접두사를 붙이거나 브라우저 코드에서 사용하면 안 된다.
 export async function createClient() {
-  const cookieStore = await cookies();
-
   const supabaseUrl = process.env.NEXT_SUPABASE_URL!;
-  const supabaseAnonKey = process.env.NEXT_SUPABASE_ANON_KEY!;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
-    cookies: {
-      getAll() {
-        // return cookieStore.getAll();
-        return [
-          {name: "sb-access-token", value: cookieStore.get("access-token")?.value || "" },
-          {name: "sb-refresh-token", value: cookieStore.get("refresh-token")?.value || ""},
-        ];
-      },
-      setAll(cookiesToSet) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
-          );
-        } catch {
-          // The `setAll` method was called from a Server Component.
-          // This can be ignored if you have middleware refreshing
-          // user sessions.
-        }
-      },
-    },
-  });
+  if (!serviceRoleKey) {
+    // 환경 변수를 등록하기 전에 배포해도 동작하도록 기존 키를 사용한다.
+    // users 테이블의 RLS는 이 경고가 사라진 뒤에 켜야 한다.
+    console.warn(
+      "SUPABASE_SERVICE_ROLE_KEY가 없어 anon 키로 Supabase에 연결합니다."
+    );
+  }
+
+  return createSupabaseClient(
+    supabaseUrl,
+    serviceRoleKey || process.env.NEXT_SUPABASE_ANON_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } }
+  );
 }
