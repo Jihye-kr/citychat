@@ -9,7 +9,6 @@ export interface GetChatListResponseDto {
   sentAt: string;
   deletedFlag: boolean;
   parentChatId?: number;
-  imageId?: number;
 }
 
 export const GetChatListResponseDto = {
@@ -21,7 +20,6 @@ export const GetChatListResponseDto = {
     content: chat.content,
     sentAt: chat.sentAt,
     deletedFlag: chat.deletedFlag,
-    parentChatId: chat.parentChatId,
-    imageId: chat.imageId
+    parentChatId: chat.parentChatId
   })
 };
