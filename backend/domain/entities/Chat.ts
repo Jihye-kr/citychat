@@ -7,7 +7,6 @@ export class Chat {
     public readonly content: string,
     public readonly sentAt: string,
     public readonly deletedFlag: boolean = false,
-    public readonly parentChatId?: number,
-    public readonly imageId?: number
+    public readonly parentChatId?: number
   ) {}
 }

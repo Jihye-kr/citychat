@@ -15,7 +15,6 @@ type SupabaseTagRow = {
       sent_at: string;
       deleted_flag: boolean;
       parent_chat_id?: number;
-      image_id?: number;
     };
   }[];
 };
@@ -41,8 +40,7 @@ export class SbTagRepository implements TagRepository {
             content,
             sent_at,
             deleted_flag,
-            parent_chat_id,
-            image_id
+            parent_chat_id
           )
         )
       `
@@ -72,8 +70,7 @@ export class SbTagRepository implements TagRepository {
               chat.content,
               chat.sent_at,
               chat.deleted_flag,
-              chat.parent_chat_id,
-              chat.image_id
+              chat.parent_chat_id
             )
           );
         }

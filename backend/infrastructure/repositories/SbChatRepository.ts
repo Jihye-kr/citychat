@@ -13,7 +13,6 @@ interface ChatTable {
   sent_at: string;
   deleted_flag: boolean;
   parent_chat_id?: number | null;
-  image_id?: number | null;
 }
 
 export class SbChatRepository implements ChatRepository {
@@ -28,8 +27,7 @@ export class SbChatRepository implements ChatRepository {
       chatTable.content,
       chatTable.sent_at,
       chatTable.deleted_flag,
-      chatTable.parent_chat_id ?? undefined,
-      chatTable.image_id ?? undefined
+      chatTable.parent_chat_id ?? undefined
     );
   }
 
@@ -109,8 +107,7 @@ export class SbChatRepository implements ChatRepository {
         content,
         sent_at,
         deleted_flag,
-        parent_chat_id,
-        image_id
+        parent_chat_id
       `
       )
       .eq("chat_room_id", chatRoomId)
@@ -133,8 +130,7 @@ export class SbChatRepository implements ChatRepository {
           chat.content,
           chat.sent_at,
           chat.deleted_flag,
-          chat.parent_chat_id,
-          chat.image_id
+          chat.parent_chat_id
         );
       }) || [];
 

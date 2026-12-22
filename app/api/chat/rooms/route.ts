@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
 
   const { data, error } = await supabase
     .from("chat_rooms")
-    .select("chat_room_name, current_join_num")
+    .select("chat_room_name")
     .eq("id", roomId)
     .single();
 
@@ -26,7 +26,6 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     chatRoomName: data.chat_room_name,
-    currentJoinNum: data.current_join_num,
   });
 }
 

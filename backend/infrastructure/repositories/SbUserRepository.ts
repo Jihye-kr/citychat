@@ -100,17 +100,21 @@ export class SbUserRepository implements UserRepository {
     return this.mapToUser(data as UserTable);
   }
 
-  async delete(id: number): Promise<User> {
-    const { data, error } = await this.supabase
+  // 쓴 글이 남으므로 행은 지우지 않고 개인정보만 지운다.
+  async delete(id: number): Promise<void> {
+    const { error } = await this.supabase
       .from("users")
-      .update({ deleted_flag: true })
+      .update({
+        user_id: null,
+        password: null,
+        nickname: null,
+        email: null,
+        deleted_flag: true,
+      })
       .eq("id", id)
-      .eq("deleted_flag", false)
-      .select()
-      .single();
+      .eq("deleted_flag", false);
 
     if (error) throw new Error(error.message);
-    return this.mapToUser(data as UserTable);
   }
 
   async findOneByCriteria(criteria: GetUserCriteria): Promise<User | null> {
