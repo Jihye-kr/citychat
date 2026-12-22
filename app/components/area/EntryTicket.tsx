@@ -1,5 +1,4 @@
 import type { Area } from "@/config/areas";
-import AreaArt from "../ui/AreaArt";
 import Button from "../ui/Button";
 import styles from "./EntryTicket.module.css";
 
@@ -29,23 +28,17 @@ export default function EntryTicket({
       </p>
       <ul className={styles.tickets}>
         {areas.map((area) => (
-          <li key={area.id} className={styles.ticket}>
-            <div className={styles.art}>
-              <AreaArt areaId={area.id} />
-            </div>
-            <div className={styles.stub}>
-              <p>
-                <span>{isSingle ? "쓰기 입장권" : "24시간 쓰기 입장권"}</span>
-                <strong>{isSingle ? "24시간" : area.name}</strong>
+          <li key={area.id}>
+            <div data-tone={area.id} className={styles.ticket}>
+              <p className={styles.area}>{area.name}</p>
+              <p>쓰기 입장권</p>
+              <p className={styles.hours}>
+                <span className={styles.number}>24</span>시간
               </p>
-              <Button
-                icon="ticket"
-                disabled={isEntering}
-                onClick={() => onEnter(area)}
-              >
-                {isEntering ? "들어가는 중" : "입장권 받고 들어가기"}
-              </Button>
             </div>
+            <Button wide disabled={isEntering} onClick={() => onEnter(area)}>
+              {isEntering ? "들어가는 중" : "입장권 받고 들어가기"}
+            </Button>
           </li>
         ))}
       </ul>

@@ -29,15 +29,17 @@
 .bubble {
   min-width: 0;
   max-width: min(76vw, 480px);
-  padding: 8px 12px;
-  border-radius: 4px var(--radius-bubble) var(--radius-bubble);
+  padding: 9px 16px;
+  border-radius: var(--radius-bubble);
   background: var(--ground);
   text-align: left;
   user-select: text;
 }
 
 .mine .bubble {
-  border-radius: var(--radius-bubble) var(--radius-bubble) 4px;
+  /* 하늘색 위에서는 옅은 글자가 잘 안 보여 본문 색으로 쓴다. */
+  --tag-color: var(--text);
+
   background: var(--accent-soft);
 }
 
@@ -50,7 +52,7 @@
   margin-bottom: 8px;
   padding-bottom: 8px;
   overflow: hidden;
-  border-bottom: 1px solid var(--line-dashed);
+  border-bottom: 1px solid var(--line-strong);
   font-size: var(--size-sub);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -64,9 +66,13 @@
   display: block;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--line-dashed);
+  border-top: 1px solid var(--line-strong);
   color: var(--text-sub);
   font-size: var(--size-sub);
+}
+
+.mine .original {
+  color: var(--text);
 }
 
 .time {

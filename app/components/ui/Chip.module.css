@@ -3,10 +3,10 @@
   flex: none;
   height: 36px;
   padding: 0 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--tone, var(--line));
   border-radius: 18px;
-  background: var(--surface);
-  color: var(--text-sub);
+  background: var(--tone, var(--surface));
+  color: var(--tone-text, var(--text-sub));
   font-size: var(--size-sub);
   white-space: nowrap;
 }
@@ -19,8 +19,8 @@
 }
 
 .chip[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--text);
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--surface);
   font-weight: 500;
 }

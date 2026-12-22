@@ -1,174 +1,58 @@
-.title {
-  margin-bottom: 12px;
-  color: var(--text-sub);
-  font-family: var(--font-body);
-  font-size: var(--size-sub);
-  font-weight: 500;
-  word-spacing: normal;
-}
-
-.list,
-.compactList {
+.head {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.name {
-  font-family: var(--font-title);
-  font-size: var(--size-name);
-  word-spacing: -0.22em;
-}
-
-.description {
-  color: var(--text-sub);
-  font-size: var(--size-sub);
-}
-
-.card,
-.row,
-.trial {
-  display: flex;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.card {
-  height: 124px;
-  overflow: hidden;
-}
-
-.art {
-  position: relative;
-  flex: none;
-  width: 112px;
-}
-
-.info {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 16px;
-}
-
-/* 입장권에서 뜯어내는 쪽. 절취선 양쪽 끝에 반원 홈이 있다. */
-.stub {
-  position: relative;
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 72px;
-  border-left: 1px dashed var(--line-dashed);
-  background: var(--companion-soft);
-  font-size: var(--size-sub);
-}
-
-.stub::before,
-.stub::after {
-  content: "";
-  position: absolute;
-  left: -9px;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--surface);
-}
-
-.stub::before {
-  top: -9px;
-}
-
-.stub::after {
-  bottom: -9px;
-}
-
-.row {
   align-items: center;
   justify-content: space-between;
-  min-height: 64px;
-  padding: 0 16px;
-}
-
-.rowAction {
-  color: var(--text-sub);
-  font-size: var(--size-sub);
-}
-
-.trial {
-  align-items: center;
   gap: 12px;
-  min-height: 64px;
-  padding: 8px 16px;
-  border: 1px dashed var(--line-dashed);
-  background: var(--companion-soft);
+  min-height: var(--control-height);
+  margin-bottom: 16px;
 }
 
-.trial[aria-current] {
-  border: 1px solid var(--accent);
+.head h2 {
+  font-weight: 500;
 }
 
-.trialIcon {
-  color: var(--accent);
+.count {
+  color: var(--text-sub);
+  font-weight: 400;
 }
 
-.trialText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
+/* 뒤에 오는 카드가 앞 카드의 아래쪽을 덮는다. */
+.stack {
+  --overlap: 28px;
+  --card-padding: 18px 22px calc(18px + var(--overlap));
+}
+
+.stack li {
+  position: relative;
+  min-height: 146px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--stack-shadow);
+}
+
+.stack li > a {
+  min-height: inherit;
+}
+
+.stack li + li {
+  margin-top: calc(-1 * var(--overlap));
 }
 
 @media (min-width: 768px) {
-  .list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+  .stack {
+    --card-padding: 24px calc(20px + var(--overlap)) 24px 24px;
+
+    display: flex;
   }
 
-  .trialItem {
-    grid-column: 1 / -1;
+  .stack li {
+    flex: 1;
+    min-width: 0;
+    min-height: clamp(200px, 34dvh, 320px);
+    box-shadow: -3px 0 14px rgb(17 29 46 / 10%);
   }
 
-  .card {
-    flex-direction: column;
-    height: auto;
-  }
-
-  .art {
-    width: auto;
-    height: clamp(180px, 40dvh, 360px);
-  }
-
-  .info {
-    padding: 20px;
-  }
-
-  .info .description {
-    font-size: var(--size-body);
-  }
-
-  .stub {
-    flex-direction: row-reverse;
-    justify-content: space-between;
-    width: auto;
-    min-height: 60px;
-    padding: 0 20px;
-    border-top: 1px dashed var(--line-dashed);
-    border-left: 0;
-    font-size: var(--size-body);
-    font-weight: 500;
-  }
-
-  .stub::after {
-    top: -9px;
-    right: -9px;
-    bottom: auto;
-    left: auto;
+  .stack li + li {
+    margin-top: 0;
+    margin-left: calc(-1 * var(--overlap));
   }
 }

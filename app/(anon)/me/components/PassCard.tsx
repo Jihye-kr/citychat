@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import AreaArt from "@/app/components/ui/AreaArt";
 import { useRemainingTime } from "@/app/hooks/useRemainingTime";
 import { useRoomAccess } from "@/app/hooks/useRoomAccess";
 import type { Area } from "@/config/areas";
@@ -14,12 +13,16 @@ export default function PassCard({ area }: { area: Area }) {
   if (access !== "write") return null;
 
   return (
-    <Link href={`/chatrooms/${area.roomId}`} className={styles.card}>
-      <span className={styles.art}>
-        <AreaArt areaId={area.id} />
+    <Link
+      href={`/chatrooms/${area.roomId}`}
+      data-tone={area.id}
+      className={styles.card}
+    >
+      <span>
+        <strong>{area.name}</strong>
+        쓰기 입장권
       </span>
-      <span className={styles.stub}>
-        {area.name} 쓰기 입장권
+      <span className={styles.remaining}>
         <strong>{remaining}</strong>
         남았어요
       </span>

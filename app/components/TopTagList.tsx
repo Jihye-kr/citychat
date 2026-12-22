@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useToastStore } from "@/app/stores/useToastStore";
 import { searchMessages } from "./searchMessages";
 import Chip from "./ui/Chip";
+import { ROOM_CARDS } from "./area/RoomCard";
 import styles from "./TopTagList.module.css";
 
 interface TopTagListProps {
@@ -49,8 +50,12 @@ export default function TopTagList({
 
   return (
     <ul aria-label="인기 태그" className={styles.list}>
-      {tags.map((tag) => (
-        <li key={tag}>
+      {tags.map((tag, index) => (
+        <li
+          key={tag}
+          data-tone={ROOM_CARDS[index % ROOM_CARDS.length].tone}
+          style={{ zIndex: tags.length - index }}
+        >
           <Chip
             selected={tag === selectedKeyword}
             onClick={() => handleClick(tag)}

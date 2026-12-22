@@ -6,7 +6,7 @@ import { useAreaEntry } from "@/app/hooks/useAreaEntry";
 import { useGoToSignin } from "@/app/hooks/useGoToSignin";
 import { useToastStore } from "@/app/stores/useToastStore";
 import { useUserStore } from "@/app/stores/useUserStore";
-import { AREAS, getAreaByRoomId } from "@/config/areas";
+import { getAreaByRoomId } from "@/config/areas";
 import { needsLocationPrompt } from "@/utils/area/needsLocationPrompt";
 import Button from "../ui/Button";
 import Dialog from "../ui/Dialog";
@@ -14,6 +14,7 @@ import Icon from "../ui/Icon";
 import AreaList from "./AreaList";
 import EntryDialog from "./EntryDialog";
 import EntryTicket from "./EntryTicket";
+import { ROOM_CARDS } from "./RoomCard";
 import { getEntryProblem } from "./entryProblems";
 import styles from "./AreaPicker.module.css";
 
@@ -82,28 +83,31 @@ export default function AreaPicker() {
           </div>
         </section>
       ) : (
-        <section className={`${styles.intro} ${styles.start}`}>
-          <div>
-            <h1 className={styles.title}>지금 어디예요?</h1>
-            <p className={styles.lead}>
-              근처에 있는 사람끼리 먹거리와 줄 소식을 나눠요.
-            </p>
-          </div>
-          <div className={styles.startAction}>
-            <Button icon="locate" onClick={handleStart}>
-              내 위치로 들어가기
-            </Button>
-            <p>위치는 이 기기 안에서만 확인해요.</p>
-          </div>
+        <section>
+          <h1 className={styles.title}>지금 어디예요?</h1>
+          <p className={styles.lead}>
+            근처에 있는 사람끼리 먹거리와 줄 소식을 나눠요. 위치는 이 기기
+            안에서만 확인해요.
+          </p>
         </section>
       )}
 
       <AreaList
-        title={isChoosing ? "다른 동네 둘러보기" : "로그인 없이 읽을 수 있어요"}
-        areas={
-          isChoosing ? AREAS.filter((area) => !choices.includes(area)) : AREAS
+        title={isChoosing ? "다른 톡방 읽기" : "톡방"}
+        rooms={
+          isChoosing
+            ? ROOM_CARDS.filter(
+              (room) => !choices.some((area) => area.roomId === room.roomId)
+            )
+            : ROOM_CARDS
         }
-        compact={isChoosing}
+        action={
+          status === "idle" && (
+            <Button icon="locate" onClick={handleStart}>
+              내 위치로 들어가기
+            </Button>
+          )
+        }
       />
 
       {dialog === "ask" && (

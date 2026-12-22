@@ -1,0 +1,44 @@
+.card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  height: 100%;
+  padding: var(--card-padding, 18px 22px);
+  border-radius: var(--radius-card);
+  background: var(--tone);
+  color: var(--tone-text);
+}
+
+.card:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -6px;
+}
+
+.card[aria-current] {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+.card svg {
+  flex: none;
+  margin-top: 6px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--card-name, var(--size-heading));
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+
+.description {
+  font-size: var(--card-description, var(--size-body));
+}

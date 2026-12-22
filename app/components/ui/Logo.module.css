@@ -3,7 +3,7 @@
   align-items: center;
   gap: 7px;
   min-height: var(--control-height);
-  font-family: var(--font-title);
+  font-family: var(--font-logo);
   font-size: 19px;
   line-height: 1;
 }

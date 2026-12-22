@@ -15,7 +15,7 @@
 
 .title {
   margin: 12px 0 20px;
-  font-size: 28px;
+  font-size: var(--size-heading);
   line-height: 1.3;
 }
 

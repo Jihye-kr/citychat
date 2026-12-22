@@ -1,55 +1,27 @@
 .card {
   display: flex;
-  height: 124px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 124px;
+  padding: 18px 22px;
+  border-radius: var(--radius-card);
+  background: var(--tone);
+  color: var(--tone-text);
 }
 
-.art {
-  position: relative;
-  flex: 1;
+.card > :first-child {
+  align-self: flex-start;
 }
 
-.stub {
-  position: relative;
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  width: 184px;
-  padding: 0 16px;
-  border-left: 1px dashed var(--line-dashed);
-  background: var(--companion-soft);
-  color: var(--text-sub);
-  font-size: var(--size-sub);
+.card strong {
+  display: block;
+  font-size: var(--size-heading);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
 }
 
-.stub strong {
-  color: var(--text);
-  font-family: var(--font-title);
-  font-size: var(--size-name);
-  font-weight: 400;
-  word-spacing: -0.22em;
-}
-
-.stub::before,
-.stub::after {
-  content: "";
-  position: absolute;
-  left: -9px;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--surface);
-}
-
-.stub::before {
-  top: -9px;
-}
-
-.stub::after {
-  bottom: -9px;
+.remaining {
+  text-align: right;
 }

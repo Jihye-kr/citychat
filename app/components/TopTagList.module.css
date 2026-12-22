@@ -1,8 +1,23 @@
 .list {
   display: flex;
   flex: none;
-  gap: 8px;
   padding: 12px 16px;
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+/* 앞에 있는 태그가 뒤 태그의 왼쪽 끝을 살짝 덮는다. */
+.list li {
+  position: relative;
+  flex: none;
+  border-radius: 18px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.list li + li {
+  margin-left: -6px;
+}
+
+.list li + li button {
+  padding-left: 18px;
 }
