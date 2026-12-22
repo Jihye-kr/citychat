@@ -10,6 +10,7 @@ export function AdaptChatFromSupabase(raw: Message): Message {
     senderNickname: raw.senderNickname,
     sentAt: raw.sentAt,
     replyToId: raw.replyToId ?? raw.parentChatId ?? null,
+    deletedFlag: raw.deletedFlag,
   };
 }
 

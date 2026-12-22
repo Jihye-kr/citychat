@@ -130,6 +130,13 @@ export const TRIAL_ROOM = {
   description: "어디에 있든 로그인하면 글을 써 볼 수 있어요.",
 } as const;
 
+export function getRoomName(roomId: number): string {
+  return (
+    [...AREAS, TRIAL_ROOM].find((room) => room.roomId === roomId)?.name ??
+    "지난 도시 방"
+  );
+}
+
 export function getAreaById(areaId: unknown): Area | undefined {
   return AREAS.find((area) => area.id === areaId);
 }

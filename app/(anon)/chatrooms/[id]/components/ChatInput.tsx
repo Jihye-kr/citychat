@@ -1,14 +1,12 @@
 "use client";
 
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import Icon from "@/app/components/ui/Icon";
 import IconButton from "@/app/components/ui/IconButton";
+import { useDraftStore } from "@/app/stores/useDraftStore";
 import { ChatInputProps } from "../types";
 import { parseTags } from "./ParseTags";
 import styles from "./ChatInput.module.css";
-
-// 입장권이 끝나 입력창이 사라져도 쓰던 글이 남도록 컴포넌트 밖에 둔다.
-const drafts = new Map<string, string>();
 
 export default function ChatInput({
   roomId,
@@ -16,12 +14,9 @@ export default function ChatInput({
   replyTo,
   onCancelReply,
 }: ChatInputProps) {
-  const [input, setInput] = useState(() => drafts.get(roomId) ?? "");
-
-  const updateInput = (value: string) => {
-    drafts.set(roomId, value);
-    setInput(value);
-  };
+  const input = useDraftStore((state) => state.drafts[roomId] ?? "");
+  const setDraft = useDraftStore((state) => state.setDraft);
+  const updateInput = (value: string) => setDraft(roomId, value);
 
   const send = () => {
     if (!input.trim()) return;

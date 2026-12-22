@@ -142,6 +142,19 @@ export const ICONS = {
       <circle fill="currentColor" cx="12" cy="12" r="2.5" />
     </>
   ),
+  hide: (
+    <>
+      <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" />
+      <path d="M5 20L19 4" />
+    </>
+  ),
+  report: (
+    <>
+      <path d="M7 19v-7a5 5 0 0 1 10 0v7" />
+      <path d="M12 2v2M4 5l1.5 1.5M20 5l-1.5 1.5" />
+      <path fill="currentColor" d="M4 18h16v3H4z" />
+    </>
+  ),
   doc: (
     <>
       <path d="M5 3h10l4 4v14H5z" />

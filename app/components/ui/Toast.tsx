@@ -24,6 +24,18 @@ export default function Toast() {
         <p key={toast.id} className={styles.toast}>
           <Icon name={toast.icon} size={18} />
           {toast.text}
+          {toast.action && (
+            <button
+              type="button"
+              className={styles.action}
+              onClick={() => {
+                toast.action?.run();
+                hide();
+              }}
+            >
+              {toast.action.label}
+            </button>
+          )}
         </p>
       )}
     </div>

@@ -2,23 +2,27 @@
 
 import { useParams } from "next/navigation";
 import io, { Socket } from "socket.io-client";
-import { useEffect, useRef, useState } from "react";
-import { Message, pMessage } from "./types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Message, pMessage, RejectedMessage } from "./types";
 import styles from "./page.module.css";
 import ChatLog from "./components/ChatLog";
 import ChatInput from "./components/ChatInput";
 import ChatRoomHeader from "./components/ChatRoomHeader";
 import EmptyRoom from "./components/EmptyRoom";
+import RejectedNotice from "./components/RejectedNotice";
 import RoomSidebar from "./components/RoomSidebar";
 import SearchNav from "./components/SearchNav";
 import TopTagList from "@/app/components/TopTagList";
 import Icon from "@/app/components/ui/Icon";
 import { useUserStore } from "@/app/stores/useUserStore";
+import { useHiddenUsers } from "@/app/hooks/useHiddenUsers";
 import { useRoomAccess } from "@/app/hooks/useRoomAccess";
+import { useDraftStore } from "@/app/stores/useDraftStore";
 import ReadOnlyNotice from "@/app/components/area/ReadOnlyNotice";
 import { getAreaByRoomId, TRIAL_ROOM } from "@/config/areas";
 
 const NO_RESULTS: number[] = [];
+const NO_MESSAGES: Message[] = [];
 
 export default function ChatRoom() {
   const params = useParams();
@@ -33,6 +37,18 @@ export default function ChatRoom() {
   const [searchResultIds, setSearchResultIds] = useState<number[] | null>(null);
   const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
   const { access, expiresAt, refresh } = useRoomAccess(Number(roomId));
+  const restoreDraft = useDraftStore((state) => state.restoreDraft);
+  const [rejectedRoomId, setRejectedRoomId] = useState<string | null>(null);
+  const lastSentReply = useRef<Message | null>(null);
+
+  // 숨긴 사람의 글도 messages에는 남겨 두고 화면에서만 뺀다.
+  const { data: hiddenUsers, isLoading: isHiddenLoading } = useHiddenUsers();
+  const visibleMessages = useMemo(() => {
+    const hiddenIds = new Set(hiddenUsers?.map(({ id }) => id));
+    return messages.filter(
+      ({ senderId }) => senderId === undefined || !hiddenIds.has(senderId)
+    );
+  }, [messages, hiddenUsers]);
 
   // 채팅방의 기록(log) 불러오기
   useEffect(() => {
@@ -61,10 +77,17 @@ export default function ChatRoom() {
       };
       setMessages((prev) => [...prev, mappedMsg]);
     });
+    socket.on("messageRejected", ({ content, replyToId }: RejectedMessage) => {
+      restoreDraft(roomId, content);
+      setRejectedRoomId(roomId);
+      if (replyToId !== null && lastSentReply.current?.id === replyToId) {
+        setReplyTo(lastSentReply.current);
+      }
+    });
     return () => {
       socket.disconnect();
     };
-  }, [roomId]);
+  }, [roomId, restoreDraft]);
 
   // 채팅 송신
   const handleSend = (
@@ -79,6 +102,8 @@ export default function ChatRoom() {
       senderId: user?.id,
       replyToId: replyTo?.id ?? null,
     };
+    lastSentReply.current = replyTo ?? null;
+    setRejectedRoomId(null);
     socketRef.current?.emit("sendMessage", message);
   };
 
@@ -87,7 +112,12 @@ export default function ChatRoom() {
 
   const startSearch = (keyword: string, ids: number[]) => {
     setSearchKeyword(keyword);
-    setSearchResultIds(ids);
+    // 화면에서 뺀 글은 검색 결과에서도 뺀다.
+    const visible = new Set(visibleMessages);
+    const excludedIds = new Set(
+      messages.filter((msg) => !visible.has(msg)).map(({ id }) => id)
+    );
+    setSearchResultIds(ids.filter((id) => !excludedIds.has(id)));
     setCurrentSearchIndex(0);
     setReplyTo(null);
   };
@@ -126,11 +156,11 @@ export default function ChatRoom() {
           onSelect={startSearch}
           onClear={endSearch}
         />
-        {isLoaded && messages.length === 0 ? (
+        {isLoaded && visibleMessages.length === 0 ? (
           <EmptyRoom areaId={area?.id} />
         ) : (
           <ChatLog
-            messages={messages}
+            messages={isHiddenLoading ? NO_MESSAGES : visibleMessages}
             onReply={setReplyTo}
             canReply={access === "write"}
             currentUserId={user?.id ?? null}
@@ -148,13 +178,16 @@ export default function ChatRoom() {
               onClose={endSearch}
             />
           ) : access === "write" ? (
-            <ChatInput
-              key={roomId}
-              roomId={roomId}
-              onSend={handleSend}
-              replyTo={replyTo}
-              onCancelReply={() => setReplyTo(null)}
-            />
+            <>
+              {rejectedRoomId === roomId && <RejectedNotice />}
+              <ChatInput
+                key={roomId}
+                roomId={roomId}
+                onSend={handleSend}
+                replyTo={replyTo}
+                onCancelReply={() => setReplyTo(null)}
+              />
+            </>
           ) : access === "read" ? (
             <ReadOnlyNotice
               key={expiresAt}

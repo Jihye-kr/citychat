@@ -85,6 +85,9 @@ export default function ChatLog({
                 searchKeyword={searchKeyword}
                 canReply={canReply}
                 canTranslate={currentUserId !== null}
+                canReport={
+                  currentUserId !== null && msg.senderId !== currentUserId
+                }
                 onReply={onReply}
               />
             </li>

@@ -14,6 +14,9 @@ export const AUTH_CONFIG = {
     "/api/users/me", // 사용자 정보 수정
     "/api/areas", // 구역 입장과 쓰기 권한
     "/api/chat/translate", // 번역 (유료 API)
+    "/api/chat/reports", // 신고
+    "/api/user/hidden-users", // 숨긴 사람
+    "/api/admin", // 운영자 화면
     //"/api/auth/signout",
     //"/api/chat/logs", // 채팅 로그 조회
   ],
@@ -21,6 +24,7 @@ export const AUTH_CONFIG = {
   // 로그인이 필요한 보호된 페이지 경로들 (채팅방은 로그인 없이 읽을 수 있음)
   protectedPaths: [
     "/me",
+    "/admin",
   ],
 
   // 로그인한 사용자가 접근하면 안 되는 페이지들 (로그인/회원가입)
