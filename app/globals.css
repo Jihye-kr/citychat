@@ -1,19 +1,19 @@
 :root {
   /* 색 */
-  --accent: #c2450e;
-  --accent-soft: #ffdcc8;
-  --companion: #ffc861;
-  --companion-soft: #fff3da;
-  --text: #102c3c;
-  --text-sub: #475f6d;
+  --accent: #0a6e78;
+  --accent-soft: #cde8e6;
+  --companion: #ffc2ab;
+  --companion-soft: #fef1eb;
+  --text: #1f3235;
+  --text-sub: #5f5a4c;
   --surface: #ffffff;
-  --ground: #ebf3f7;
-  --line: #cedfe8;
-  --line-dashed: #9dbdcd;
-  --art-sky: #c9e1ec;
+  --ground: #f7f3ea;
+  --line: #e6ddcb;
+  --line-dashed: #cdbf9f;
+  --art-sky: #efe6d3;
   --error: #a8123e;
   --error-soft: #fceaef;
-  --dim: rgb(16 44 60 / 45%);
+  --dim: rgb(31 50 53 / 45%);
 
   /* 글자 */
   --font-title: var(--font-orbit), var(--font-plex), sans-serif;
