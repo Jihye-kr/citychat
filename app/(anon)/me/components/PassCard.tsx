@@ -21,7 +21,7 @@ export default function PassCard({ area }: { area: Area }) {
       className={styles.card}
     >
       <strong>{area.name} 입장권</strong>
-      {remaining ? `${remaining} 남음` : "언제든 쓸 수 있어요"}
+      {remaining ? `${remaining} 남음` : "시간 제한 없음"}
     </Link>
   );
 }

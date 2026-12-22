@@ -58,8 +58,8 @@ export default function ChatRoomHeader({
     if (roomId === TRIAL_ROOM.roomId) return "연습하는 방이에요";
     if (access === "checking") return "";
     if (access === "write") {
-      // 입장권 없이 쓸 수 있는 사람은 운영자뿐이다.
-      return remaining ? `쓰기 ${remaining} 남음` : "운영자는 언제든 쓸 수 있어요";
+      // 구역에서 만료가 없는 사람은 운영자뿐이다.
+      return remaining ? `쓰기 ${remaining} 남음` : "입장권 시간 제한 없음";
     }
     return isLoggedIn ? "읽기만 할 수 있어요" : "누구나 읽을 수 있어요";
   };
