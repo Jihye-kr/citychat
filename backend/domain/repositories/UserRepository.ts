@@ -6,8 +6,8 @@ export interface UserRepository {
     create(user: User): Promise<User>;
     // 사용자 수정
     update(user: User): Promise<User>;
-    // 사용자 삭제
-    delete(id: number): Promise<User>;
+    // 사용자 탈퇴 (개인정보 삭제)
+    delete(id: number): Promise<void>;
 
     // 사용자 단일 조회 (조건 이용)
     // 조건 : id, 사용자 id, 닉네임, 이메일

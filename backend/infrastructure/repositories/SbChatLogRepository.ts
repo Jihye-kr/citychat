@@ -10,9 +10,8 @@ interface ChatRow {
   user_id: number;
   sent_at: string;
   parent_chat_id?: number | null;
-  image_id?: number | null;
   deleted_flag: boolean;
-  users?: { nickname: string };
+  users?: { nickname: string | null }; // 탈퇴하면 null
 }
 
 export class SbChatLogRepository implements ChatLogRepository {
@@ -34,7 +33,6 @@ export class SbChatLogRepository implements ChatLogRepository {
         user_id,
         sent_at,
         parent_chat_id,
-        image_id,
         deleted_flag,
         users(
           nickname
@@ -62,10 +60,9 @@ export class SbChatLogRepository implements ChatLogRepository {
       contentType: row.content_type,
       chatRoomId: row.chat_room_id,
       senderId: row.user_id,
-      senderNickname: row.users?.nickname ?? "Unknown",
+      senderNickname: row.users?.nickname ?? "탈퇴한 사용자",
       sentAt: row.sent_at,
       parentChatId: row.parent_chat_id ?? undefined,
-      imageId: row.image_id ?? undefined,
       deletedFlag: row.deleted_flag,
     }));
   }
