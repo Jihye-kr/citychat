@@ -50,11 +50,6 @@ export class SbChatRepository implements ChatRepository {
         ? baseQuery.eq("chat_room_id", chatRoomId)
         : baseQuery;
 
-      // 전체 개수 조회
-      const { count, error: countError } = await countQuery;
-
-      if (countError) throw new Error(countError.message);
-
       // 기본 데이터 쿼리 조건
       const dataQuery = this.supabase
         .from("chats")
@@ -67,11 +62,15 @@ export class SbChatRepository implements ChatRepository {
         ? dataQuery.eq("chat_room_id", chatRoomId)
         : dataQuery;
 
-      // 페이지네이션된 데이터 조회
-      const { data, error } = await filteredDataQuery
-        .order("sent_at", { ascending: false })
-        .range(offset, offset + limit - 1);
+      // 전체 개수와 페이지네이션된 데이터를 함께 조회
+      const [{ count, error: countError }, { data, error }] = await Promise.all([
+        countQuery,
+        filteredDataQuery
+          .order("sent_at", { ascending: false })
+          .range(offset, offset + limit - 1),
+      ]);
 
+      if (countError) throw new Error(countError.message);
       if (error) throw new Error(error.message);
 
       const chats: Chat[] =

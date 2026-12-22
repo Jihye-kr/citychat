@@ -51,6 +51,15 @@ html {
   color-scheme: light;
 }
 
+/* 누구에게 보일지. operator는 모든 동네에 쓸 수 있는 사람(운영자와 테스트 유저)이다.
+   html의 data-user는 LoginMark가 화면이 그려지기 전에 붙인다. */
+html[data-user] [data-show-for="guest"],
+html:not([data-user]) [data-show-for="member"],
+html:is([data-user="admin"], [data-user="demo"]) [data-show-for="non-operator"],
+html:not([data-user="admin"], [data-user="demo"]) [data-show-for="operator"] {
+  display: none;
+}
+
 body {
   overflow-x: hidden;
   background: var(--surface);

@@ -1,4 +1,5 @@
 import { ApiResponse } from "@/app/types/ApiResponse";
+import { fromDemoRoomId } from "@/config/demo";
 import { ChatRepository } from "@/backend/domain/repositories/ChatRepository";
 import { GetChatListRequestDto } from "../dtos/GetChatListRequestDto";
 import { GetChatListResponseDto } from "../dtos/GetChatListResponseDto";
@@ -17,7 +18,10 @@ export class GetCurrentUserChatListUsecase {
     const responseData: ApiResponse<GetChatListResponseDto> = {
       total: result.total,
       hasMore: result.hasMore,
-      items: result.items.map(chat => GetChatListResponseDto.fromEntity(chat))
+      items: result.items.map(chat => ({
+        ...GetChatListResponseDto.fromEntity(chat),
+        chatRoomId: fromDemoRoomId(chat.chatRoomId),
+      }))
     };
 
     return responseData;

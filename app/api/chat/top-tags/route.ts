@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const viewerRoomId = getViewerRoomId(req, roomId);
+  const viewerRoomId = getViewerRoomId(req.headers, roomId);
   if (viewerRoomId === null) return NextResponse.json([]);
 
   const repo = new SbTopTagRepository();

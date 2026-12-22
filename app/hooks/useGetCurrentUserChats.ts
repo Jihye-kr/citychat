@@ -3,6 +3,7 @@ import {
   UseInfiniteQueryResult,
 } from "@tanstack/react-query";
 import { GetChatListResponseDto } from "@/backend/application/chats/dtos/GetChatListResponseDto";
+import { MY_CHATS_LIMIT, queryKeys } from "@/config/queryKeys";
 import { ApiResponse } from "../types/ApiResponse";
 
 const getCurrentUserChatList = async (
@@ -33,11 +34,11 @@ const getCurrentUserChatList = async (
 };
 
 export const useGetCurrentUserChats = (
-  limit: number = 10,
+  limit: number = MY_CHATS_LIMIT,
   chatRoomId?: number
 ): UseInfiniteQueryResult<ApiResponse<GetChatListResponseDto>, Error> => {
   return useInfiniteQuery({
-    queryKey: ["current-user-chats", { limit, chatRoomId }],
+    queryKey: queryKeys.myChats(limit, chatRoomId),
     queryFn: ({ pageParam = 0 }) => getCurrentUserChatList(pageParam, limit, chatRoomId),
     getNextPageParam: (lastPage, allPages) => {
       // allPages : 이전 페이지

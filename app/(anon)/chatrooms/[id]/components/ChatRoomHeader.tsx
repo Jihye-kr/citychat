@@ -9,7 +9,7 @@ import IconButton from "@/app/components/ui/IconButton";
 import { usePassWarning } from "@/app/hooks/usePassWarning";
 import { useRemainingTime } from "@/app/hooks/useRemainingTime";
 import type { RoomAccess } from "@/app/hooks/useRoomAccess";
-import { useUserStore } from "@/app/stores/useUserStore";
+import { useCurrentUser } from "@/app/components/session/SessionProvider";
 import { getAreaByRoomId, TRIAL_ROOM } from "@/config/areas";
 import ChatSearch from "./ChatSearch";
 import styles from "./ChatRoomHeader.module.css";
@@ -36,7 +36,7 @@ export default function ChatRoomHeader({
   onSearchClose,
 }: ChatRoomHeaderProps) {
   const name = useRoomName(roomId);
-  const isLoggedIn = useUserStore((state) => state.user !== null);
+  const isLoggedIn = useCurrentUser() !== null;
   const remaining = useRemainingTime(expiresAt);
   usePassWarning(access === "write" ? expiresAt : null);
   const friends = useMemo(() => {
@@ -89,7 +89,7 @@ export default function ChatRoomHeader({
       </div>
       <div className={styles.text}>
         <h1>{name}</h1>
-        <p>{getSubtitle()}</p>
+        <p suppressHydrationWarning>{getSubtitle()}</p>
       </div>
     </header>
   );

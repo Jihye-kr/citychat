@@ -4,7 +4,7 @@ import { SbTranslationRepository } from "@/backend/infrastructure/repositories/S
 import { SbGuestTranslationRepository } from "@/backend/infrastructure/repositories/SbGuestTranslationRepository";
 import { googleTranslate } from "@/backend/infrastructure/translators/googleTranslate";
 import { TARGET_LANGS } from "@/config/translation";
-import { getRequestUserId } from "@/utils/auth/getRequestUserId";
+import { getRequestUserId } from "@/utils/auth/getRequestUser";
 import { isDemoGuest } from "@/utils/demo/isDemoGuest";
 import { createClient } from "@/utils/supabase/server";
 
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const useCase = new TranslateChatUseCase(
-      isDemoGuest(req)
+      isDemoGuest(req.headers)
         ? new SbGuestTranslationRepository(await createClient())
         : new SbTranslationRepository(await createClient()),
       googleTranslate

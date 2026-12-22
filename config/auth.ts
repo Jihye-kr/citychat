@@ -8,7 +8,7 @@ export const AUTH_CONFIG = {
   //   "/api/chat/translate", // 번역
   // ],
 
-  // API 호출 시, 토큰 확인이 필요한 api 경로들
+  // 토큰 확인이 필요한 경로들
   authRequiredPaths: [
     "/api/user/chats",
     "/api/users/me", // 사용자 정보 수정
@@ -21,6 +21,10 @@ export const AUTH_CONFIG = {
     "/api/chat/logs",
     "/api/chat/search",
     "/api/chat/top-tags",
+    // 서버에서 로그인 상태를 확인하고 그리는 화면
+    "/me",
+    "/admin",
+    "/chatrooms",
     //"/api/auth/signout",
   ],
 

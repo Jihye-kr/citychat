@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useAreaEntry } from "@/app/hooks/useAreaEntry";
 import { useGoToSignin } from "@/app/hooks/useGoToSignin";
 import { useToastStore } from "@/app/stores/useToastStore";
-import { useUserStore } from "@/app/stores/useUserStore";
+import { useCurrentUser } from "@/app/components/session/SessionProvider";
 import { getAreaByRoomId, TRIAL_ROOM } from "@/config/areas";
 import type { FriendId } from "../friends/shapes";
 import Button, { ButtonLink } from "../ui/Button";
@@ -26,7 +26,7 @@ export default function ReadOnlyNotice({
   onEntered,
 }: ReadOnlyNoticeProps) {
   const area = getAreaByRoomId(roomId);
-  const isLoggedIn = useUserStore((state) => state.user !== null);
+  const isLoggedIn = useCurrentUser() !== null;
   const showToast = useToastStore((state) => state.show);
   const goToSignin = useGoToSignin();
   const { status, start } = useAreaEntry(() => {

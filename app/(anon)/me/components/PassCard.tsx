@@ -17,7 +17,9 @@ export default function PassCard({ area }: { area: Area }) {
   const time = remaining ? `${remaining} 남음` : "시간 제한 없음";
 
   return (
+    // 서버에서 그린 뒤 몇 초 사이에 남은 시간이 바뀔 수 있다.
     <Link
+      suppressHydrationWarning
       aria-label={`${area.name} 입장권, ${time}`}
       href={`/chatrooms/${area.roomId}`}
       data-tone={area.id}
@@ -27,7 +29,7 @@ export default function PassCard({ area }: { area: Area }) {
         {area.name}
         <span className={styles.extra}> 입장권</span>
       </strong>
-      <small>
+      <small suppressHydrationWarning>
         {remaining ?? "시간 제한 없음"}
         {remaining && <span className={styles.extra}> 남음</span>}
       </small>

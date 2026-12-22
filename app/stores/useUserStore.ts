@@ -2,12 +2,12 @@ import { create } from "zustand";
 import { devtools, persist } from "zustand/middleware";
 import type { SigninResponseDto } from "@/backend/application/auth/dtos/SigninResponseDto";
 
-type User = NonNullable<SigninResponseDto["user"]>;
+export type SessionUser = NonNullable<SigninResponseDto["user"]>;
 
 type UserStore = {
-  user: User | null;
+  user: SessionUser | null;
   isLoggingOut: boolean; // 로그아웃 시, AuthGuard 우회용
-  setUser: (user: User) => void;
+  setUser: (user: SessionUser) => void;
   clearUser: () => void;
   setLoggingOut: (value: boolean) => void;
 };

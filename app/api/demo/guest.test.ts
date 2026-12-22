@@ -9,7 +9,10 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/utils/supabase/server", () => ({ createClient: async () => ({}) }));
 vi.mock("@/backend/infrastructure/repositories/SbUserRepository", () => ({
   SbUserRepository: class {
-    findOneByCriteria = async ({ id }: { id: number }) => ({ id });
+    findOneByCriteria = async ({ id }: { id: number }) => ({
+      id,
+      isDemoGuest: id === GUEST.id,
+    });
   },
 }));
 
@@ -35,12 +38,12 @@ const GUEST = { id: 9, isDemoGuest: true };
 
 describe("테스트 유저", () => {
   it("시연용 방만 보고, 다른 사람은 시연용 방을 볼 수 없다", () => {
-    expect(getViewerRoomId(request(GUEST), 101)).toBe(201);
-    expect(getViewerRoomId(request(GUEST), 201)).toBeNull();
-    expect(getViewerRoomId(request(GUEST), 7)).toBeNull();
+    expect(getViewerRoomId(request(GUEST).headers, 101)).toBe(201);
+    expect(getViewerRoomId(request(GUEST).headers, 201)).toBeNull();
+    expect(getViewerRoomId(request(GUEST).headers, 7)).toBeNull();
     for (const user of [undefined, { id: 7 }]) {
-      expect(getViewerRoomId(request(user), 101)).toBe(101);
-      expect(getViewerRoomId(request(user), 201)).toBeNull();
+      expect(getViewerRoomId(request(user).headers, 101)).toBe(101);
+      expect(getViewerRoomId(request(user).headers, 201)).toBeNull();
     }
   });
 

@@ -7,7 +7,7 @@ import { UpdateUserRequestDto } from "@/backend/application/users/dtos/UpdateUse
 import { DeleteUserUsecase } from "@/backend/application/users/usecases/DeleteUserUsecase";
 import { AREAS } from "@/config/areas";
 import { areaPassCookieName } from "@/utils/area/areaPass";
-import { getRequestUserId } from "@/utils/auth/getRequestUserId";
+import { getRequestUserId } from "@/utils/auth/getRequestUser";
 import { isDemoGuest } from "@/utils/demo/isDemoGuest";
 
 // PATCH /api/users/me
@@ -33,7 +33,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    if (isDemoGuest(request)) {
+    if (isDemoGuest(request.headers)) {
       return NextResponse.json(
         { success: false, message: "테스트 유저는 계정을 바꿀 수 없어요." },
         { status: 403 }
@@ -85,7 +85,7 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    if (isDemoGuest(request)) {
+    if (isDemoGuest(request.headers)) {
       return NextResponse.json(
         { success: false, message: "테스트 유저는 탈퇴하지 않아도 돼요." },
         { status: 403 }

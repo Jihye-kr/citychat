@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const chatRoomId = getViewerRoomId(req, parseInt(roomId, 10));
+  const chatRoomId = getViewerRoomId(req.headers, parseInt(roomId, 10));
   const dayCount = parseInt(days, 10);
 
   if (chatRoomId === null) {

@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
   );
 
   try {
-    const chatRoomId = getViewerRoomId(req, parseInt(roomId, 10));
+    const chatRoomId = getViewerRoomId(req.headers, parseInt(roomId, 10));
     if (chatRoomId === null) return NextResponse.json([]);
     const result = await useCase.execute({ chat: keyword, chatRoomId });
     return NextResponse.json(result);
