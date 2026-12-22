@@ -3,6 +3,11 @@ import { NextRequest } from "next/server";
 import jwt from "jsonwebtoken";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/backend/infrastructure/repositories/SbUserRepository", () => ({
+  SbUserRepository: class {
+    findOneByCriteria = async ({ id }: { id: number }) => ({ id });
+  },
+}));
 
 const SECRET = "test-secret";
 const ADMIN_ID = 1;
@@ -43,11 +48,10 @@ describe("운영자 API", () => {
   beforeEach(() => {
     supabase.mockImplementation((path, url) => {
       if (path !== "/users") return true;
-      const id = url.searchParams.get("id");
-      // 운영자인지 묻지 않으면 탈퇴하지 않았는지만 확인하는 요청이다.
-      const isFound =
-        id === `eq.${ADMIN_ID}` || !url.searchParams.has("user_role");
-      return isFound ? [{ id: Number(id?.replace("eq.", "")) }] : [];
+      const isAdmin =
+        url.searchParams.get("id") === `eq.${ADMIN_ID}` &&
+        url.searchParams.get("user_role") === "eq.admin";
+      return isAdmin ? [{ id: ADMIN_ID }] : [];
     });
   });
 
@@ -82,17 +86,14 @@ describe("운영자 API", () => {
 describe("신고", () => {
   it("로그인해야 하고, 신고할 수 없는 글이면 404다", async () => {
     const { POST } = await import("./chat/reports/route");
-    let isReported = false;
-    supabase.mockImplementation((path) =>
-      path === "/users" ? [{ id: 7 }] : isReported
-    );
     const report = (body: unknown, userInfo?: object) =>
       POST(request("/api/chat/reports", body, userInfo));
 
     expect((await report({ chatId: 10 })).status).toBe(401);
     expect((await report({ chatId: "10" }, { id: 7 })).status).toBe(400);
+    supabase.mockReturnValue(false);
     expect((await report({ chatId: 10 }, { id: 7 })).status).toBe(404);
-    isReported = true;
+    supabase.mockReturnValue(true);
     expect((await report({ chatId: 10 }, { id: 7 })).status).toBe(204);
   });
 });
