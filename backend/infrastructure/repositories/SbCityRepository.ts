@@ -1,11 +1,13 @@
-import { supabaseClient } from "@/utils/supabase/client";
+import { SupabaseClient } from "@supabase/supabase-js";
 import { CityRepository } from "@/backend/domain/repositories/CityRepository";
 import { CityDTO } from "@/backend/application/cities/dtos/GetCityListResponseDto";
 import { City } from "@/backend/domain/entities/City";
 
 export class SbCityRepository implements CityRepository {
+  constructor(private supabase: SupabaseClient) {}
+
   async getCityById(cityId: number): Promise<City | null> {
-    const { data, error } = await supabaseClient
+    const { data, error } = await this.supabase
       .from("cities")
       .select("id, name, description")
       .eq("id", cityId)
@@ -32,7 +34,7 @@ export class SbCityRepository implements CityRepository {
   }
 
   async getAllCities(): Promise<City[]> {
-    const { data, error } = await supabaseClient
+    const { data, error } = await this.supabase
       .from("cities")
       .select("id, name, description");
 
