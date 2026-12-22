@@ -42,6 +42,6 @@ export const useSetReportStatus = () => {
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["reported-chats"] }),
     onError: () =>
-      showToast("warn", "처리하지 못했어요. 잠시 뒤 다시 시도해 주세요"),
+      showToast("처리하지 못했어요. 잠시 뒤 다시 시도해 주세요"),
   });
 };

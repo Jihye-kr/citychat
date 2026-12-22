@@ -20,26 +20,36 @@ export type AreaEntryStatus =
   | "signin"
   | "error";
 
-function readPosition(): Promise<Position> {
-  return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => resolve(coords),
-      reject,
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 }
-    );
-  });
+type PositionFailure = "denied" | "unavailable";
+
+/** 위치를 한 번 읽는다. 읽지 못하면 이유를 돌려준다. */
+export async function readPosition(): Promise<Position | PositionFailure> {
+  if (!("geolocation" in navigator)) return "unavailable";
+  try {
+    return await new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => resolve(coords),
+        reject,
+        { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 }
+      );
+    });
+  } catch (error) {
+    const isDenied = (error as GeolocationPositionError).code === 1; // PERMISSION_DENIED
+    return isDenied ? "denied" : "unavailable";
+  }
 }
 
 // 오차가 크면 한 번 더 재 본다. 다시 재지 못하면 첫 결과를 쓴다.
-async function locate(): Promise<PositionJudgement> {
-  const first = judgePosition(await readPosition());
-  if (first.status !== "inaccurate") return first;
+async function locate(): Promise<
+  PositionJudgement | { status: PositionFailure }
+  > {
+  const first = await readPosition();
+  if (typeof first === "string") return { status: first };
+  const judgement = judgePosition(first);
+  if (judgement.status !== "inaccurate") return judgement;
 
-  try {
-    return judgePosition(await readPosition());
-  } catch {
-    return first;
-  }
+  const second = await readPosition();
+  return typeof second === "string" ? judgement : judgePosition(second);
 }
 
 /**
@@ -77,20 +87,10 @@ export function useAreaEntry(
 
   /** targetAreaId를 주면 그 구역에 있을 때만 입장한다. */
   const start = async (targetAreaId?: string) => {
-    if (!("geolocation" in navigator)) return setStatus("unavailable");
     const run = ++latestRun.current;
     setStatus("locating");
 
-    let judgement: PositionJudgement;
-    try {
-      judgement = await locate();
-    } catch (error) {
-      if (run !== latestRun.current) return;
-      const isDenied =
-        (error as GeolocationPositionError).code === 1; // PERMISSION_DENIED
-      return setStatus(isDenied ? "denied" : "unavailable");
-    }
-
+    const judgement = await locate();
     if (run !== latestRun.current) return;
     if (judgement.status !== "inside") return setStatus(judgement.status);
 

@@ -10,6 +10,7 @@
     height: var(--desktop-header);
     padding: 0 40px;
     border-bottom: 1px solid var(--line);
+    view-transition-name: header;
   }
 
   .nav {

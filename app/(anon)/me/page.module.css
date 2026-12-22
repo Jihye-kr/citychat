@@ -1,29 +1,40 @@
-.nickname {
-  font-size: var(--size-title);
-  line-height: 1.3;
+.friend {
+  margin: 8px -20px 0;
 }
 
-.userId {
-  margin-top: 4px;
-  color: var(--text-sub);
+/* 친구 앞에 놓인 하얀 종이 */
+.sheet {
+  position: relative;
+  margin: -44px -20px -32px;
+  padding: 20px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--surface);
 }
 
 .passes {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
-.passes:not(:empty) {
-  margin-top: 20px;
+.noPass {
+  display: none;
+  padding: 14px 18px;
+  border-radius: var(--radius-bubble);
+  background: var(--ground);
+  color: var(--text-sub);
+}
+
+.passes:empty + .noPass {
+  display: block;
 }
 
 .menu {
-  margin-top: 20px;
+  margin-top: 8px;
 }
 
-.menu li + li {
-  border-top: 1px solid var(--line);
+.menu li {
+  border-bottom: 1px solid var(--line);
 }
 
 .item {
@@ -31,17 +42,15 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 60px;
+  min-height: 52px;
   text-align: left;
 }
 
 .label {
-  display: flex;
   flex: 1;
-  flex-direction: column;
 }
 
-.label small {
+.item small {
   color: var(--text-sub);
   font-size: var(--size-sub);
 }

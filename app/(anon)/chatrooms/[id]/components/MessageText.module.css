@@ -6,7 +6,7 @@
   /* #과 태그 글자 사이에서 줄이 나뉘지 않게 한다. 긴 태그는 말풍선 안에서 줄을 바꾼다. */
   display: inline-block;
   max-width: 100%;
-  color: var(--tag-color, var(--accent));
+  color: var(--tag-color, var(--link));
 }
 
 .match {

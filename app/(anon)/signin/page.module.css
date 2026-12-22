@@ -1,22 +1,35 @@
-.arts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px;
-  height: 200px;
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-top: 20px;
 }
 
-.arts > div {
-  position: relative;
+.logo {
+  display: flex;
+  justify-content: center;
 }
 
+.crowd {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* 친구들 앞에 놓인 하얀 종이 */
 .main {
-  padding: 24px 20px;
+  position: relative;
+  flex: 1;
+  margin-top: -36px;
+  padding: 26px 28px 20px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--surface);
 }
 
 .title {
-  margin: 12px 0 20px;
-  font-size: var(--size-heading);
-  line-height: 1.3;
+  --size-title: min(28px, 7.2vw);
+
+  margin-bottom: 20px;
 }
 
 .form {
@@ -27,14 +40,14 @@
 
 .error {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
   color: var(--error);
   font-size: var(--size-sub);
 }
 
 .links {
-  margin-top: 8px;
+  color: var(--text-sub);
   text-align: center;
 }
 
@@ -46,9 +59,12 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--control-height);
-  color: var(--accent);
+  color: var(--text);
   font-weight: 500;
-  text-decoration: underline;
+}
+
+.links .read {
+  color: var(--link);
 }
 
 @media (min-width: 768px) {
@@ -56,10 +72,12 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(400px, 1fr);
     min-height: calc(100dvh - var(--desktop-header));
+    padding-top: 0;
   }
 
-  .arts {
-    height: 100%;
+  .crowd {
+    align-self: end;
+    max-width: none;
   }
 
   .main {

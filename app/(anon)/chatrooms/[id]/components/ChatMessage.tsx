@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Avatar, { getAvatarLook } from "@/app/components/friends/Avatar";
 import Icon from "@/app/components/ui/Icon";
 import { useToastStore } from "@/app/stores/useToastStore";
 import type { TargetLang } from "@/config/translation";
@@ -9,6 +10,7 @@ import HideUserDialog from "./HideUserDialog";
 import MessageMenu from "./MessageMenu";
 import MessageText from "./MessageText";
 import ReportDialog from "./ReportDialog";
+import { useFold } from "./useFold";
 import styles from "./ChatMessage.module.css";
 
 interface ChatMessageProps {
@@ -42,6 +44,10 @@ export default function ChatMessage({
   const [translated, setTranslated] = useState<string | null>(null);
   const [isTranslationShown, setIsTranslationShown] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  // 찾은 글은 어디가 맞는지 보이도록 펼친다.
+  const isUnfolded = isOpen || isCurrentResult;
+  const { bubbleRef, textRef } = useFold(isUnfolded);
   const [openDialog, setOpenDialog] = useState<"report" | "hide" | null>(null);
   const showToast = useToastStore((state) => state.show);
 
@@ -55,7 +61,6 @@ export default function ChatMessage({
         setTranslated(await translate(msg.id, isForeign ? "ko" : "en"));
       } catch (error) {
         return showToast(
-          "warn",
           error instanceof TranslationLimitError
             ? "오늘 번역 횟수를 모두 썼어요. 내일 다시 쓸 수 있어요"
             : "번역하지 못했어요. 잠시 뒤 다시 시도해 주세요"
@@ -69,14 +74,18 @@ export default function ChatMessage({
     <>
       {repliedTo && (
         <span className={styles.quote}>
-          <strong>{repliedTo.senderNickname ?? repliedTo.sender}</strong>{" "}
+          <strong>
+            {repliedTo.senderNickname ?? repliedTo.sender}에게 답글
+          </strong>
           {repliedTo.deletedFlag ? HIDDEN_TEXT : repliedTo.content}
         </span>
       )}
-      <MessageText
-        content={isTranslationShown && translated ? translated : msg.content}
-        keyword={searchKeyword}
-      />
+      <span ref={textRef} className={isUnfolded ? undefined : styles.clamped}>
+        <MessageText
+          content={isTranslationShown && translated ? translated : msg.content}
+          keyword={searchKeyword}
+        />
+      </span>
       {isTranslationShown && (
         <span className={styles.original}>{msg.content}</span>
       )}
@@ -88,41 +97,60 @@ export default function ChatMessage({
 
   return (
     <div className={`${styles.message} ${isMine ? styles.mine : ""}`}>
-      {!isMine && <span className={styles.sender}>{sender}</span>}
-      <div className={styles.row}>
-        {msg.deletedFlag ? (
-          <div className={`${bubbleClass} ${styles.hidden}`}>{HIDDEN_TEXT}</div>
-        ) : canReply || canTranslate ? (
+      {!isMine && <Avatar look={getAvatarLook(msg.senderId ?? 0)} />}
+      <div className={styles.column}>
+        {!isMine && <span className={styles.sender}>{sender}</span>}
+        <div className={styles.row}>
+          {msg.deletedFlag ? (
+            <div className={`${bubbleClass} ${styles.hidden}`}>
+              {HIDDEN_TEXT}
+            </div>
+          ) : (
+            <div ref={bubbleRef} className={bubbleClass}>
+              {canReply || canTranslate ? (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  className={styles.content}
+                  onClick={() => setIsMenuOpen(true)}
+                >
+                  {bubble}
+                </button>
+              ) : (
+                <div className={styles.content}>{bubble}</div>
+              )}
+              {!isUnfolded && (
+                <button
+                  type="button"
+                  className={styles.more}
+                  onClick={() => setIsOpen(true)}
+                >
+                  더 보기
+                </button>
+              )}
+            </div>
+          )}
+          {msg.sentAt && (
+            <time dateTime={msg.sentAt} className={styles.time}>
+              {formatTime(msg.sentAt)}
+            </time>
+          )}
+        </div>
+        {canTranslate && !isMine && (isForeign || isTranslationShown) && (
           <button
             type="button"
-            aria-haspopup="dialog"
-            className={bubbleClass}
-            onClick={() => setIsMenuOpen(true)}
+            className={styles.translate}
+            onClick={toggleTranslation}
           >
-            {bubble}
+            <Icon name="translate" size={18} />
+            {isTranslationShown ? "원문만 보기" : "번역하기"}
           </button>
-        ) : (
-          <div className={bubbleClass}>{bubble}</div>
-        )}
-        {msg.sentAt && (
-          <time dateTime={msg.sentAt} className={styles.time}>
-            {formatTime(msg.sentAt)}
-          </time>
         )}
       </div>
-      {canTranslate && !isMine && (isForeign || isTranslationShown) && (
-        <button
-          type="button"
-          className={styles.translate}
-          onClick={toggleTranslation}
-        >
-          <Icon name="translate" size={18} />
-          {isTranslationShown ? "원문만 보기" : "번역하기"}
-        </button>
-      )}
       {isMenuOpen && (
         <MessageMenu
           sender={sender}
+          senderId={msg.senderId}
           content={msg.content}
           isTranslationShown={isTranslationShown}
           onReply={canReply ? () => onReply(msg) : undefined}

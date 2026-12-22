@@ -30,7 +30,7 @@ export default function EntryDialog({
   const problem = getEntryProblem(status);
   if (!problem) return null;
 
-  const { icon, title, description } = problem;
+  const { mood, title, description } = problem;
   const primary =
     status === "signin" ? (
       <Button onClick={onSignin}>로그인</Button>
@@ -45,7 +45,7 @@ export default function EntryDialog({
   return (
     <Dialog
       key={status}
-      icon={icon}
+      friend={{ id: "cloud", mood }}
       title={title}
       description={description}
       onClose={onClose}

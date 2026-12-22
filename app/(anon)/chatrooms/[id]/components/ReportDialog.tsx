@@ -24,15 +24,15 @@ export default function ReportDialog({
   const showToast = useToastStore((state) => state.show);
   const { mutate: report, isPending } = useMutation({
     mutationFn: () => reportChat(chatId),
-    onSuccess: () => showToast("check", "신고를 접수했어요"),
+    onSuccess: () => showToast("신고를 접수했어요"),
     onError: () =>
-      showToast("warn", "신고하지 못했어요. 잠시 뒤 다시 시도해 주세요"),
+      showToast("신고하지 못했어요. 잠시 뒤 다시 시도해 주세요"),
     onSettled: onClose,
   });
 
   return (
     <Dialog
-      icon="report"
+      friend={{ id: "trial", mood: "wow" }}
       title="이 글을 신고할까요?"
       description="운영자가 확인해요. 누가 신고했는지는 알리지 않아요."
       onClose={onClose}

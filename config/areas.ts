@@ -28,7 +28,7 @@ export const AREAS: readonly Area[] = [
   {
     id: "gangnam-station",
     name: "강남역",
-    description: "강남역, 신논현역, 논현역, 역삼역 일대",
+    description: "강남역, 신논현역 일대",
     roomId: 101,
     boundary: [
       [127.01983, 37.51068],
@@ -70,7 +70,7 @@ export const AREAS: readonly Area[] = [
   {
     id: "myeongdong-euljiro",
     name: "명동·을지로",
-    description: "명동, 을지로3가, 북창동, 남대문시장 일대",
+    description: "명동, 을지로3가 일대",
     roomId: 102,
     boundary: [
       [126.97564, 37.55927],
@@ -96,7 +96,7 @@ export const AREAS: readonly Area[] = [
   {
     id: "yeouido",
     name: "여의도",
-    description: "여의도역, 국회, 여의도한강공원 일대",
+    description: "국회, 한강공원 일대",
     roomId: 103,
     boundary: [
       [126.90922, 37.53348],
@@ -127,7 +127,7 @@ export const AREAS: readonly Area[] = [
 export const TRIAL_ROOM = {
   roomId: 104,
   name: "체험 방",
-  description: "어디에 있든 로그인하면 글을 써 볼 수 있어요.",
+  description: "로그인하면 어디서든 써요",
 } as const;
 
 export function getRoomName(roomId: number): string {

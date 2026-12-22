@@ -1,45 +1,45 @@
 import type { AreaEntryStatus } from "@/app/hooks/useAreaEntry";
-import type { IconName } from "../ui/Icon";
+import type { Mood } from "../friends/shapes";
 
 export interface EntryProblem {
-  icon: IconName;
+  mood: Mood;
   title: string;
   description: string;
 }
 
 const ENTRY_PROBLEMS: Partial<Record<AreaEntryStatus, EntryProblem>> = {
   outside: {
-    icon: "pin",
-    title: "아직 구역 밖이에요",
+    mood: "sad",
+    title: "아직 동네 밖이에요",
     description:
-      "강남역, 명동·을지로, 여의도 안에서 글을 쓸 수 있어요. 지금은 읽거나 체험 방에서 써 볼 수 있어요.",
+      "소식은 동네 안에서만 올릴 수 있어요. 읽기는 어디서든 할 수 있어요. 체험 방에서는 바로 써 볼 수 있어요.",
   },
   inaccurate: {
-    icon: "warn",
+    mood: "hmm",
     title: "위치가 정확하지 않아요",
     description:
       "건물 안이나 지하에서는 오차가 커져요. 창가나 밖에서 다시 확인해 주세요.",
   },
   denied: {
-    icon: "locate-off",
+    mood: "hmm",
     title: "위치 권한이 꺼져 있어요",
-    description: "브라우저에서 허용해야 글을 쓸 수 있어요.",
+    description:
+      "위치를 허용하면 소식을 올릴 수 있어요. 좌표는 이 기기 밖으로 보내지 않아요.",
   },
   unavailable: {
-    icon: "locate-off",
+    mood: "wow",
     title: "위치를 찾지 못했어요",
     description:
-      "신호가 약하거나 휴대폰의 위치 기능이 꺼져 있을 수 있어요. 켜져 있는지 보고 다시 시도해 주세요.",
+      "신호가 약하거나 위치가 꺼졌을 수 있어요. 확인하고 다시 시도해 주세요.",
   },
   signin: {
-    icon: "user",
-    title: "로그인하면 들어갈 수 있어요",
-    description:
-      "입장권은 로그인한 사람에게 드려요. 로그인한 뒤 이 화면으로 돌아와요.",
+    mood: "smile",
+    title: "로그인하면 올릴 수 있어요",
+    description: "읽기는 그냥 해도 돼요. 소식을 올리려면 로그인해 주세요.",
   },
   error: {
-    icon: "offline",
-    title: "입장하지 못했어요",
+    mood: "sad",
+    title: "들어가지 못했어요",
     description:
       "위치는 확인했는데 연결이 끊겼어요. 인터넷을 확인하고 다시 시도해 주세요.",
   },

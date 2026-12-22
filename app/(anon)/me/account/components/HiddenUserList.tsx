@@ -1,5 +1,6 @@
 "use client";
 
+import Avatar, { getAvatarLook } from "@/app/components/friends/Avatar";
 import Button from "@/app/components/ui/Button";
 import Spinner from "@/app/components/ui/Spinner";
 import { useHiddenUsers, useSetUserHidden } from "@/app/hooks/useHiddenUsers";
@@ -28,7 +29,10 @@ export default function HiddenUserList() {
         <ul>
           {hiddenUsers.map(({ id, nickname }) => (
             <li key={id} className={styles.row}>
-              {nickname ?? "탈퇴한 사용자"}
+              <Avatar look={getAvatarLook(id)} />
+              <span className={styles.name}>
+                {nickname ?? "탈퇴한 사용자"}
+              </span>
               <Button
                 variant="line"
                 disabled={isPending}

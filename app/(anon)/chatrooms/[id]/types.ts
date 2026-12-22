@@ -36,6 +36,7 @@ export interface ChatInputProps {
   onSend: (content: string, tags: string[], replyTo?: Message | null) => void; // 메시지 전송
   replyTo: Message | null; // 답글 대상 메시지
   onCancelReply: () => void; // 답글 취소 콜백
+  autoFocus?: boolean; // 바로 쓸 수 있게 커서를 둘지
 }
 
 // ✅ 채팅 로그 목록 Props

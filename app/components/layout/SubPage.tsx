@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
+import { usePageRouter } from "../motion/usePageRouter";
 import IconButton from "../ui/IconButton";
 import styles from "./layout.module.css";
 
@@ -9,11 +9,14 @@ import styles from "./layout.module.css";
 export default function SubPage({
   title,
   children,
+  backdrop,
 }: {
   title: string;
   children: ReactNode;
+  /** 글 아래에서 화면 너비를 가득 채우는 그림 */
+  backdrop?: ReactNode;
 }) {
-  const router = useRouter();
+  const router = usePageRouter();
 
   // 주소로 바로 들어왔으면 돌아갈 화면이 없으므로 홈으로 보낸다.
   const goBack = () =>
@@ -25,7 +28,10 @@ export default function SubPage({
         <IconButton icon="back" label="뒤로" onClick={goBack} />
         <h1>{title}</h1>
       </header>
-      <main className={styles.main}>{children}</main>
+      <main className={styles.body}>
+        <div className={styles.main}>{children}</div>
+        {backdrop}
+      </main>
     </div>
   );
 }

@@ -14,7 +14,7 @@
 }
 
 .meta strong {
-  color: var(--accent);
+  color: var(--text);
   font-weight: 500;
 }
 
@@ -22,6 +22,11 @@
   margin-left: auto;
   color: var(--error);
   font-weight: 500;
+}
+
+.message {
+  display: flex;
+  gap: 12px;
 }
 
 .sender {

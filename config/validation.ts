@@ -6,10 +6,10 @@ export const VALIDATION_RULES = {
     maxLength: 20,
     pattern: /^[a-zA-Z0-9가-힣_]+$/,
     errorMessages: {
-      required: "닉네임을 입력해주세요.",
-      minLength: "닉네임은 최소 2자 이상이어야 합니다.",
-      maxLength: "닉네임은 최대 20자까지 가능합니다.",
-      pattern: "닉네임은 한글, 영문, 숫자, _만 사용 가능합니다."
+      required: "닉네임을 적어 주세요.",
+      minLength: "두 글자 이상 적어 주세요.",
+      maxLength: "20자까지 쓸 수 있어요.",
+      pattern: "한글, 영문, 숫자, 밑줄만 쓸 수 있어요."
     }
   },
   userId: {
@@ -17,27 +17,27 @@ export const VALIDATION_RULES = {
     maxLength: 20,
     pattern: /^[a-zA-Z0-9_]+$/,
     errorMessages: {
-      required: "아이디를 입력해주세요.",
-      minLength: "아이디는 최소 4자 이상이어야 합니다.",
-      maxLength: "아이디는 최대 20자까지 가능합니다.",
-      pattern: "아이디는 영문, 숫자, _만 사용 가능합니다."
+      required: "아이디를 적어 주세요.",
+      minLength: "네 글자 이상 적어 주세요.",
+      maxLength: "20자까지 쓸 수 있어요.",
+      pattern: "영문, 숫자, 밑줄만 쓸 수 있어요."
     }
   },
   email: {
     pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     errorMessages: {
-      required: "이메일을 입력해주세요.",
-      pattern: "올바른 이메일 형식이 아닙니다."
+      required: "이메일을 적어 주세요.",
+      pattern: "이메일 주소를 다시 확인해 주세요."
     }
   },
   password: {
     minLength: 8,
     maxLength: 50,
     errorMessages: {
-      required: "비밀번호를 입력해주세요.",
-      minLength: "비밀번호는 최소 8자 이상이어야 합니다.",
-      maxLength: "비밀번호는 최대 50자까지 가능합니다.",
-      pattern: "비밀번호는 영문, 숫자, 특수문자 중 2가지 이상을 포함해야 합니다."
+      required: "비밀번호를 적어 주세요.",
+      minLength: "8자 이상 적어 주세요.",
+      maxLength: "50자까지 쓸 수 있어요.",
+      pattern: "영문·숫자·특수문자 중 2가지 이상 넣어 주세요."
     }
   }
 } as const;
@@ -103,9 +103,9 @@ export const validators = {
   },
 
   confirmPassword: (value: string, password: string): string => {
-    if (!value) return "비밀번호 확인을 입력해주세요.";
+    if (!value) return "비밀번호를 한 번 더 적어 주세요.";
     if (value !== password) {
-      return "비밀번호가 일치하지 않습니다.";
+      return "비밀번호가 서로 달라요.";
     }
     return "";
   }

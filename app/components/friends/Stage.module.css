@@ -1,0 +1,22 @@
+/* 남은 자리의 바닥에 선다. 자리가 모자라면 아래쪽 몸이 잘린다. */
+.stage {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 0;
+  margin-top: 24px;
+  clip-path: inset(-160px 0 0);
+}
+
+.stage > div {
+  width: 100%;
+  align-self: flex-end;
+  max-width: 560px;
+}
+
+@media (max-height: 560px) {
+  .stage {
+    flex-basis: 160px;
+  }
+}

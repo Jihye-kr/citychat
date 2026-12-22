@@ -1,42 +1,43 @@
 :root {
   /* 색 */
-  --accent: #1d5fa8;
-  --accent-soft: #a6d3ff;
-  --brand: #ff5f3d;
-  --highlight: #ffcabd;
-  --text: #111d2e;
-  --text-sub: #55606f;
+  --text: #13171a;
+  --text-sub: #5a6066;
   --surface: #ffffff;
-  --ground: #eef4fa;
-  --line: #dce3eb;
-  --line-strong: #b4c0cd;
-  --art-sky: #dcebfa;
+  --ground: #f2f3f4;
+  --line: #e3e5e7;
+  --line-strong: #a9aeb3;
+  --link: #0a58d0;
+  --mine: #0a68f0;
+  --highlight: #ffe773;
+  --brand: #ff5f3d;
   --error: #a8123e;
-  --error-soft: #fceaef;
-  --dim: rgb(17 29 46 / 45%);
+  --dim: rgb(19 23 26 / 50%);
 
-  /* 글자 */
+  /* 글자. 좁은 휴대폰에서도 한 문장이 한 줄에 들어가도록 너비에 맞춰 줄인다. */
   --font-logo: var(--font-orbit), var(--font-plex), sans-serif;
   --font-body: var(--font-plex), "Apple SD Gothic Neo", sans-serif;
-  --size-title: 40px;
-  --size-heading: 28px;
+  --size-title: min(38px, 9.7vw);
+  --size-heading: min(26px, 6.6vw);
   --size-name: 18px;
   --size-input: 16px;
-  --size-body: 15px;
-  --size-sub: 13px;
+  --size-body: min(15px, 3.84vw);
+  --size-sub: min(13px, 3.33vw);
 
   /* 모양 */
-  --radius: 14px;
-  --radius-card: 26px;
+  --radius: 16px;
+  --radius-card: 28px;
   --radius-bubble: 20px;
-  --stack-shadow: 0 -3px 14px rgb(17 29 46 / 10%);
   --control-height: 44px;
   --desktop-header: 72px;
+
+  /* 움직임. 화면, 창, 버튼이 모두 같은 곡선을 쓴다. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --move: 440ms;
 }
 
 @media (min-width: 768px) {
   :root {
-    --size-title: 48px;
+    --size-title: 44px;
   }
 }
 
@@ -71,25 +72,30 @@ h3 {
   line-height: 1.45;
 }
 
-/* 방마다 정해진 카드 색 */
+h1 {
+  font-size: var(--size-title);
+  line-height: 1.2;
+}
+
+/* 톡방마다 정해진 색 */
 [data-tone="gangnam-station"] {
-  --tone: #a6d3ff;
-  --tone-text: #0c2b4d;
+  --tone: #0a68f0;
+  --tone-text: #ffffff;
 }
 
 [data-tone="myeongdong-euljiro"] {
-  --tone: #ff5f3d;
-  --tone-text: #2b0800;
+  --tone: #ffd817;
+  --tone-text: #13171a;
 }
 
 [data-tone="yeouido"] {
-  --tone: #dcebfa;
-  --tone-text: #0c2b4d;
+  --tone: #ff0a84;
+  --tone-text: #13171a;
 }
 
 [data-tone="trial"] {
-  --tone: #eff1f4;
-  --tone-text: #1a2433;
+  --tone: #13171a;
+  --tone-text: #ffffff;
 }
 
 a {
@@ -113,6 +119,7 @@ button {
   border: 0;
   background: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:disabled {
@@ -120,8 +127,110 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
+}
+
+/* 화면 전환. 방향은 components/motion/pageMove.ts가 html의 data-move에 적는다. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--move);
+  animation-timing-function: var(--ease);
+  mix-blend-mode: normal;
+}
+
+[data-move="forward"]::view-transition-new(root) {
+  animation-name: page-enter-right;
+}
+
+[data-move="forward"]::view-transition-old(root) {
+  animation-name: page-sink-left;
+}
+
+[data-move="back"]::view-transition-new(root) {
+  animation-name: page-rise-left;
+}
+
+[data-move="back"]::view-transition-old(root) {
+  z-index: 1;
+  animation-name: page-leave-right;
+}
+
+[data-move^="tab"]::view-transition-old(root) {
+  animation: page-fade-out 140ms linear both;
+}
+
+[data-move^="tab"]::view-transition-new(root) {
+  animation-duration: 300ms;
+}
+
+[data-move="tab-next"]::view-transition-new(root) {
+  animation-name: page-shift-right;
+}
+
+[data-move="tab-previous"]::view-transition-new(root) {
+  animation-name: page-shift-left;
+}
+
+@keyframes page-enter-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes page-leave-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes page-sink-left {
+  to {
+    opacity: 0.6;
+    transform: translateX(-26%);
+  }
+}
+
+@keyframes page-rise-left {
+  from {
+    opacity: 0.6;
+    transform: translateX(-26%);
+  }
+}
+
+@keyframes page-shift-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes page-shift-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 넓은 화면을 통째로 밀면 어지러워서 살짝만 움직인다. */
+@media (min-width: 768px) {
+  [data-move]::view-transition-old(root) {
+    animation: page-fade-out 140ms linear both;
+  }
+
+  [data-move="forward"]::view-transition-new(root) {
+    animation: page-shift-right 300ms var(--ease) both;
+  }
+
+  [data-move="back"]::view-transition-new(root) {
+    animation: page-shift-left 300ms var(--ease) both;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -129,5 +238,13 @@ button:disabled {
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
     transition: none !important;
+  }
+
+  [data-move]::view-transition-old(root) {
+    animation: page-fade-out 120ms linear both;
+  }
+
+  [data-move]::view-transition-new(root) {
+    animation: none;
   }
 }

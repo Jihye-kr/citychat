@@ -1,16 +1,26 @@
-import AreaArt from "@/app/components/ui/AreaArt";
+import Stage from "@/app/components/friends/Stage";
+import { getRoomFriend } from "@/app/components/area/rooms";
+import Hero from "@/app/components/ui/Hero";
 import styles from "./EmptyRoom.module.css";
 
-export default function EmptyRoom({ areaId }: { areaId?: string }) {
+/** 아직 글이 없는 방 */
+export default function EmptyRoom({
+  roomId,
+  canWrite,
+}: {
+  roomId: number;
+  canWrite: boolean;
+}) {
   return (
     <div className={styles.empty}>
-      <h2>아직 글이 없어요</h2>
-      <p>줄이 짧은 식당, 자리 있는 카페, 방금 본 행사를 기다리고 있어요.</p>
-      {areaId && (
-        <div className={styles.art}>
-          <AreaArt areaId={areaId} />
-        </div>
-      )}
+      <div className={styles.text}>
+        <Hero title="아직 조용해요">
+          {canWrite
+            ? "지금 보이는 걸 먼저 알려 주세요. 교통, 먹거리, 행사 뭐든 좋아요."
+            : "새 소식이 올라오면 여기에 보여요."}
+        </Hero>
+      </div>
+      <Stage friend={getRoomFriend(roomId).friend} mood="sleep" />
     </div>
   );
 }

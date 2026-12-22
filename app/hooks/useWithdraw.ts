@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/app/components/motion/usePageRouter";
 import { useToastStore } from "@/app/stores/useToastStore";
 import { useUserStore } from "@/app/stores/useUserStore";
 
@@ -18,7 +18,7 @@ const withdraw = async (password: string): Promise<void> => {
 
 /** 회원을 탈퇴하고, 이 브라우저에 남은 회원 정보를 지운 뒤 홈으로 간다. */
 export const useWithdraw = () => {
-  const router = useRouter();
+  const router = usePageRouter();
   const queryClient = useQueryClient();
   const clearUser = useUserStore((state) => state.clearUser);
   const setLoggingOut = useUserStore((state) => state.setLoggingOut);
@@ -31,7 +31,7 @@ export const useWithdraw = () => {
       setLoggingOut(true);
       clearUser();
       queryClient.clear();
-      showToast("check", "탈퇴했어요");
+      showToast("탈퇴했어요");
       router.replace("/");
     },
   });

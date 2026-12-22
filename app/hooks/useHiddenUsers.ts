@@ -52,7 +52,7 @@ export const useSetUserHidden = () => {
     onSuccess: async (_, { userId, isHidden }) => {
       if (isHidden) {
         // 숨기면 이 화면의 글이 사라지므로, 되돌리기는 화면과 상관없이 직접 요청한다.
-        showToast("check", "글을 숨겼어요", {
+        showToast("글을 숨겼어요", {
           label: "되돌리기",
           run: () =>
             setUserHidden({ userId, isHidden: false }).then(refresh, showError),
@@ -64,6 +64,6 @@ export const useSetUserHidden = () => {
   });
 
   function showError() {
-    showToast("warn", "바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요");
+    showToast("바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요");
   }
 };

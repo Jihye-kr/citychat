@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import Friends from "@/app/components/friends/Friends";
+import type { Placement } from "@/app/components/friends/geometry";
 import TabPage from "@/app/components/layout/TabPage";
 import Button from "@/app/components/ui/Button";
 import Dialog from "@/app/components/ui/Dialog";
 import Icon, { type IconName } from "@/app/components/ui/Icon";
+import Lines from "@/app/components/ui/Lines";
 import { useSignout } from "@/app/hooks/useSignout";
 import { useUserStore } from "@/app/stores/useUserStore";
 import { AREAS } from "@/config/areas";
@@ -19,7 +22,12 @@ interface MenuLink {
   description?: string;
 }
 
+const ME: Placement[] = [
+  { id: "cloud", x: 194, y: 8, scale: 1.2, mood: "happy", shoulders: [205, 205] },
+];
+
 const LINKS: MenuLink[] = [
+  { href: "/me/chats", icon: "chat", label: "내가 쓴 글" },
   {
     href: "/me/account",
     icon: "edit",
@@ -48,45 +56,51 @@ export default function MePage() {
 
   return (
     <TabPage>
-      <h1 className={styles.nickname}>{user.nickname}</h1>
-      <p className={styles.userId}>{user.userId}</p>
-
-      <div className={styles.passes}>
-        {AREAS.map((area) => (
-          <PassCard key={area.id} area={area} />
-        ))}
+      <h1>{user.nickname}</h1>
+      <div className={styles.friend}>
+        <Friends width={390} height={264} friends={ME} />
       </div>
 
-      <ul className={styles.menu}>
-        {links.map(({ href, icon, label, description }) => (
-          <li key={href}>
-            <Link href={href} className={styles.item}>
-              <Icon name={icon} />
-              <span className={styles.label}>
-                {label}
+      <div className={styles.sheet}>
+        <div className={styles.passes}>
+          {AREAS.map((area) => (
+            <PassCard key={area.id} area={area} />
+          ))}
+        </div>
+        <p className={styles.noPass}>
+          <Lines>
+            지금은 입장권이 없어요. 동네 안에서 받으면 24시간 동안 쓸 수 있어요.
+          </Lines>
+        </p>
+
+        <ul className={styles.menu}>
+          {links.map(({ href, icon, label, description }) => (
+            <li key={href}>
+              <Link href={href} className={styles.item}>
+                <Icon name={icon} />
+                <span className={styles.label}>{label}</span>
                 {description && <small>{description}</small>}
-              </span>
-              <Icon name="next" size={18} />
-            </Link>
+              </Link>
+            </li>
+          ))}
+          <li>
+            <button
+              type="button"
+              className={styles.item}
+              onClick={() => setIsSignoutOpen(true)}
+            >
+              <Icon name="logout" />
+              로그아웃
+            </button>
           </li>
-        ))}
-        <li>
-          <button
-            type="button"
-            className={styles.item}
-            onClick={() => setIsSignoutOpen(true)}
-          >
-            <Icon name="logout" />
-            로그아웃
-          </button>
-        </li>
-      </ul>
+        </ul>
+      </div>
 
       {isSignoutOpen && (
         <Dialog
-          icon="logout"
+          friend={{ id: "cloud", mood: "sad" }}
           title="로그아웃할까요?"
-          description="다시 들어와 글을 쓰려면 로그인해야 해요."
+          description="다시 소식을 올리려면 로그인해야 해요."
           onClose={() => setIsSignoutOpen(false)}
           actions={
             <>

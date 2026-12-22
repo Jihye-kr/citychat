@@ -1,7 +1,7 @@
 import { SigninRequestDto } from "@/backend/application/auth/dtos/SigninRequestDto";
 import { SigninResponseDto } from "@/backend/application/auth/dtos/SigninResponseDto";
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/app/components/motion/usePageRouter";
 import { getReturnPath } from "@/utils/auth/returnPath";
 
 const signin = async (data: SigninRequestDto): Promise<SigninResponseDto> => {
@@ -22,7 +22,7 @@ const signin = async (data: SigninRequestDto): Promise<SigninResponseDto> => {
 };
 
 export const useSignin = () => {
-  const router = useRouter();
+  const router = usePageRouter();
 
   return useMutation({
     mutationFn: (params: SigninRequestDto) => {

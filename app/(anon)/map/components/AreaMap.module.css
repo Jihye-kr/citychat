@@ -1,0 +1,66 @@
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-weight: 600;
+}
+
+.water {
+  fill: #dceafb;
+}
+
+.road {
+  fill: none;
+  stroke: var(--line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 동네 안쪽은 비워 두고 선만 그린다. 안쪽을 눌러도 되도록 누르는 자리는 남긴다. */
+.area {
+  fill: none;
+  stroke: var(--tone);
+  stroke-linejoin: round;
+  stroke-width: 4;
+  pointer-events: all;
+}
+
+.close {
+  stroke-width: 6;
+}
+
+.map a:focus-visible {
+  outline: none;
+}
+
+.map a:focus-visible .area {
+  stroke-width: 8;
+}
+
+.name,
+.stationName,
+.river {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-linejoin: round;
+  stroke-width: 4;
+  font-size: 17px;
+  paint-order: stroke;
+  text-anchor: middle;
+}
+
+.stationName {
+  font-size: 13px;
+}
+
+.river {
+  fill: #3b6ea8;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.station {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 3;
+}

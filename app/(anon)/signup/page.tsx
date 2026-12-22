@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import SubPage from "@/app/components/layout/SubPage";
 import Button from "@/app/components/ui/Button";
+import Lines from "@/app/components/ui/Lines";
 import TextField from "@/app/components/ui/TextField";
 import { useSignup } from "@/app/hooks/useSignup";
 import { LEGAL_VERSIONS } from "@/config/legal";
@@ -81,6 +82,7 @@ export default function SignupPage() {
 
   return (
     <SubPage title="회원가입">
+      <p className={styles.lead}>가입하면 동네 안에서 소식을 올릴 수 있어요.</p>
       <form className={styles.form} onSubmit={handleSubmit}>
         {DUPLICATE_FIELDS.map(({ field, ...rest }) => (
           <DuplicateField
@@ -147,7 +149,7 @@ export default function SignupPage() {
 
         {errorMessage && (
           <p role="alert" className={styles.error}>
-            {errorMessage}
+            <Lines>{errorMessage}</Lines>
           </p>
         )}
         <Button type="submit" wide disabled={isPending}>
@@ -155,7 +157,8 @@ export default function SignupPage() {
         </Button>
       </form>
       <p className={styles.signin}>
-        이미 가입했나요? <Link href="/signin">로그인</Link>
+        이미 가입했나요?{" "}
+        <Link href="/signin">로그인</Link>
       </p>
     </SubPage>
   );

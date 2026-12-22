@@ -1,26 +1,24 @@
-.title {
-  font-size: var(--size-heading);
-  line-height: 1.3;
-}
-
 .facts {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  margin: 32px 0;
+  gap: 20px;
+  margin: 24px 0;
 }
 
 .facts li {
   display: flex;
-  gap: 16px;
+  gap: 14px;
 }
 
 .facts svg {
   margin-top: 2px;
-  color: var(--accent);
 }
 
 .facts p {
-  margin-top: 4px;
   color: var(--text-sub);
+}
+
+.facts h3 {
+  font-size: var(--size-body);
+  letter-spacing: 0;
 }

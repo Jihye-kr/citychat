@@ -6,6 +6,7 @@ import { useGoToSignin } from "@/app/hooks/useGoToSignin";
 import { useToastStore } from "@/app/stores/useToastStore";
 import { useUserStore } from "@/app/stores/useUserStore";
 import { getAreaByRoomId, TRIAL_ROOM } from "@/config/areas";
+import type { FriendId } from "../friends/shapes";
 import Button, { ButtonLink } from "../ui/Button";
 import Dialog from "../ui/Dialog";
 import EntryDialog from "./EntryDialog";
@@ -29,7 +30,7 @@ export default function ReadOnlyNotice({
   const showToast = useToastStore((state) => state.show);
   const goToSignin = useGoToSignin();
   const { status, start } = useAreaEntry(() => {
-    showToast("ticket", `${area?.name} 입장권을 받았어요`);
+    showToast(`${area?.name} 입장권을 받았어요`);
     onEntered();
   });
   const [isProblemOpen, setIsProblemOpen] = useState(false);
@@ -40,7 +41,7 @@ export default function ReadOnlyNotice({
   if (roomId === TRIAL_ROOM.roomId || (area && !isLoggedIn)) {
     return (
       <Notice
-        title="글을 쓰려면 로그인해 주세요"
+        title="소식을 올리려면 로그인해 주세요"
         description="읽기는 로그인하지 않아도 돼요"
         action={
           <Button variant="line" onClick={goToSignin}>
@@ -54,11 +55,11 @@ export default function ReadOnlyNotice({
   if (!area) {
     return (
       <Notice
-        title="보관된 방이에요"
+        title="지금은 닫힌 방이에요"
         description="지난 대화만 읽을 수 있어요"
         action={
           <ButtonLink variant="line" href="/">
-            구역 보기
+            톡방 보기
           </ButtonLink>
         }
       />
@@ -72,7 +73,10 @@ export default function ReadOnlyNotice({
   };
 
   const notice = isBusy
-    ? { title: "위치를 확인하고 있어요", description: "잠시만 기다려 주세요" }
+    ? {
+      title: "위치를 확인하고 있어요",
+      description: "좌표는 이 기기 밖으로 보내지 않아요",
+    }
     : isExpired
       ? {
         title: "입장권 24시간이 끝났어요",
@@ -85,7 +89,7 @@ export default function ReadOnlyNotice({
         }
         : {
           title: "지금은 읽기만 할 수 있어요",
-          description: `${area.name} 구역 안에서 쓸 수 있어요`,
+          description: `${area.name} 안에 있으면 쓸 수 있어요`,
         };
 
   return (
@@ -108,9 +112,9 @@ export default function ReadOnlyNotice({
       )}
       {isExpired && isExpiredOpen && (
         <Dialog
-          icon="ticket"
+          friend={{ id: area.id as FriendId, mood: "sleep" }}
           title="입장권 24시간이 끝났어요"
-          description="쓰던 글은 남겨 뒀어요. 아직 구역 안이면 새 입장권을 받고 이어서 쓸 수 있어요."
+          description="쓰던 글은 남겨 뒀어요. 동네 안이면 다시 받아 이어 쓸 수 있어요."
           onClose={() => setIsExpiredOpen(false)}
           actions={
             <>

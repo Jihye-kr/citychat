@@ -15,7 +15,7 @@ export default function HideUserDialog({
 
   return (
     <Dialog
-      icon="hide"
+      friend={{ id: "trial", mood: "side" }}
       title="이 사람 글을 숨길까요?"
       description="나에게만 보이지 않아요. 상대방은 알 수 없어요."
       onClose={onClose}

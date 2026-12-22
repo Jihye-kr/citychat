@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useUserStore } from "../stores/useUserStore";
-import { useRouter } from "next/navigation";
+import { usePageRouter } from "@/app/components/motion/usePageRouter";
 
 const signout = async (): Promise<{ success: boolean; message: string }> => {
   const response = await fetch("/api/auth/signout", {
@@ -19,7 +19,7 @@ const signout = async (): Promise<{ success: boolean; message: string }> => {
 };
 
 export const useSignout = () => {
-  const router = useRouter();
+  const router = usePageRouter();
   const clearUser = useUserStore((state) => state.clearUser);
   const setLoggingOut = useUserStore((state) => state.setLoggingOut);
 
