@@ -6,6 +6,7 @@ import SubPage from "@/app/components/layout/SubPage";
 import Button from "@/app/components/ui/Button";
 import TextField from "@/app/components/ui/TextField";
 import { useSignup } from "@/app/hooks/useSignup";
+import { LEGAL_VERSIONS } from "@/config/legal";
 import { validateField } from "@/config/validation";
 import DuplicateField from "./components/DuplicateField";
 import styles from "./page.module.css";
@@ -64,7 +65,16 @@ export default function SignupPage() {
 
     setFormError("");
     const { nickname, userId, email, password } = form;
-    signup({ nickname, userId, email, password });
+    signup({
+      nickname,
+      userId,
+      email,
+      password,
+      // 세 항목을 모두 체크해야 여기까지 온다.
+      ageConfirmed: true,
+      termsVersion: LEGAL_VERSIONS.terms,
+      privacyVersion: LEGAL_VERSIONS.privacy,
+    });
   };
 
   const errorMessage = formError || signupError?.message;
