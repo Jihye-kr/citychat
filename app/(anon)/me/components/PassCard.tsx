@@ -6,7 +6,7 @@ import { useRoomAccess } from "@/app/hooks/useRoomAccess";
 import type { Area } from "@/config/areas";
 import styles from "./PassCard.module.css";
 
-/** 이 구역의 입장권이 살아 있을 때만 남은 시간을 보여준다. */
+/** 이 구역에 쓸 수 있을 때만 남은 시간을 보여준다. 운영자는 시간 제한이 없다. */
 export default function PassCard({ area }: { area: Area }) {
   const { access, expiresAt } = useRoomAccess(area.roomId);
   const remaining = useRemainingTime(expiresAt);
@@ -21,7 +21,7 @@ export default function PassCard({ area }: { area: Area }) {
       className={styles.card}
     >
       <strong>{area.name} 입장권</strong>
-      {remaining} 남음
+      {remaining ? `${remaining} 남음` : "언제든 쓸 수 있어요"}
     </Link>
   );
 }

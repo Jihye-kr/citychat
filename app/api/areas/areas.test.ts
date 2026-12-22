@@ -9,6 +9,10 @@ vi.mock("@/backend/infrastructure/repositories/SbUserRepository", () => ({
   },
 }));
 vi.mock("@/utils/supabase/server", () => ({ createClient: async () => ({}) }));
+const ADMIN_ID = 1;
+vi.mock("@/utils/auth/isAdmin", () => ({
+  isAdmin: async (_: unknown, userId: number) => userId === ADMIN_ID,
+}));
 
 const SECRET = "test-secret";
 let POST: typeof import("./enter/route").POST;
@@ -103,6 +107,16 @@ describe("구역 입장", () => {
       new NextRequest("http://localhost/api/areas/pass?roomId=104")
     );
     expect(res.status).toBe(401);
+  });
+
+  it("운영자는 입장권 없이 모든 구역에 쓸 수 있지만, 없는 방에는 못 쓴다", async () => {
+    const canWrite = async (roomId: number, userId: number) =>
+      (await checkPass(roomId, "", login(userId))).canWrite;
+    for (const roomId of [101, 102, 103]) {
+      expect(await canWrite(roomId, ADMIN_ID)).toBe(true);
+      expect(await canWrite(roomId, 7)).toBe(false);
+    }
+    expect(await canWrite(1, ADMIN_ID)).toBe(false);
   });
 });
 

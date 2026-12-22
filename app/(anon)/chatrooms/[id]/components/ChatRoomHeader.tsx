@@ -57,7 +57,10 @@ export default function ChatRoomHeader({
   const getSubtitle = () => {
     if (roomId === TRIAL_ROOM.roomId) return "연습하는 방이에요";
     if (access === "checking") return "";
-    if (access === "write") return remaining && `쓰기 ${remaining} 남음`;
+    if (access === "write") {
+      // 입장권 없이 쓸 수 있는 사람은 운영자뿐이다.
+      return remaining ? `쓰기 ${remaining} 남음` : "운영자는 언제든 쓸 수 있어요";
+    }
     return isLoggedIn ? "읽기만 할 수 있어요" : "누구나 읽을 수 있어요";
   };
 
