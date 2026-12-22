@@ -1,39 +1,42 @@
 :root {
   /* 색 */
-  --accent: #0a6e78;
-  --accent-soft: #cde8e6;
-  --companion: #ffc2ab;
-  --companion-soft: #fef1eb;
-  --text: #1f3235;
-  --text-sub: #5f5a4c;
+  --accent: #1d5fa8;
+  --accent-soft: #a6d3ff;
+  --brand: #ff5f3d;
+  --highlight: #ffcabd;
+  --text: #111d2e;
+  --text-sub: #55606f;
   --surface: #ffffff;
-  --ground: #f7f3ea;
-  --line: #e6ddcb;
-  --line-dashed: #cdbf9f;
-  --art-sky: #efe6d3;
+  --ground: #eef4fa;
+  --line: #dce3eb;
+  --line-strong: #b4c0cd;
+  --art-sky: #dcebfa;
   --error: #a8123e;
   --error-soft: #fceaef;
-  --dim: rgb(31 50 53 / 45%);
+  --dim: rgb(17 29 46 / 45%);
 
   /* 글자 */
-  --font-title: var(--font-orbit), var(--font-plex), sans-serif;
+  --font-logo: var(--font-orbit), var(--font-plex), sans-serif;
   --font-body: var(--font-plex), "Apple SD Gothic Neo", sans-serif;
-  --size-title: 28px;
+  --size-title: 40px;
+  --size-heading: 28px;
   --size-name: 18px;
   --size-input: 16px;
   --size-body: 15px;
   --size-sub: 13px;
 
   /* 모양 */
-  --radius: 10px;
-  --radius-bubble: 14px;
+  --radius: 14px;
+  --radius-card: 26px;
+  --radius-bubble: 20px;
+  --stack-shadow: 0 -3px 14px rgb(17 29 46 / 10%);
   --control-height: 44px;
   --desktop-header: 72px;
 }
 
 @media (min-width: 768px) {
   :root {
-    --size-title: 40px;
+    --size-title: 48px;
   }
 }
 
@@ -62,12 +65,31 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-title);
   font-size: var(--size-name);
-  font-weight: 400;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1.45;
-  /* 오빗은 띄어쓰기 폭이 글자 폭과 같아 좁혀 쓴다. */
-  word-spacing: -0.22em;
+}
+
+/* 방마다 정해진 카드 색 */
+[data-tone="gangnam-station"] {
+  --tone: #a6d3ff;
+  --tone-text: #0c2b4d;
+}
+
+[data-tone="myeongdong-euljiro"] {
+  --tone: #ff5f3d;
+  --tone-text: #2b0800;
+}
+
+[data-tone="yeouido"] {
+  --tone: #dcebfa;
+  --tone-text: #0c2b4d;
+}
+
+[data-tone="trial"] {
+  --tone: #eff1f4;
+  --tone-text: #1a2433;
 }
 
 a {

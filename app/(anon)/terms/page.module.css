@@ -1,7 +1,7 @@
 .draft {
   padding: 12px 16px;
   border-radius: var(--radius);
-  background: var(--companion-soft);
+  background: var(--ground);
   font-size: var(--size-sub);
 }
 
@@ -14,7 +14,7 @@
 }
 
 .document h2 {
-  font-size: 28px;
+  font-size: var(--size-heading);
   line-height: 1.3;
 }
 

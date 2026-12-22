@@ -5,7 +5,7 @@
   justify-content: center;
   width: var(--control-height);
   height: var(--control-height);
-  border-radius: var(--radius);
+  border-radius: 50%;
 }
 
 .button:disabled {
@@ -13,5 +13,6 @@
 }
 
 .button[type="submit"]:not(:disabled) {
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
 }

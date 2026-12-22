@@ -14,7 +14,7 @@ interface DialogProps {
   children?: ReactNode;
 }
 
-/** 입장권 모양 알림창. 화면에 그려지는 동안 열려 있다. */
+/** 알림창. 화면에 그려지는 동안 열려 있다. */
 export default function Dialog({
   icon,
   title,
@@ -44,7 +44,7 @@ export default function Dialog({
       }}
     >
       <div className={styles.head}>
-        <Icon name={icon} size={32} />
+        <Icon name={icon} size={28} />
       </div>
       <div className={styles.body}>
         <h2 id={`${id}-title`}>{title}</h2>

@@ -5,9 +5,9 @@
   justify-content: center;
   gap: 8px;
   height: var(--control-height);
-  padding: 0 16px;
+  padding: 0 18px;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: calc(var(--control-height) / 2);
   font-size: var(--size-body);
   font-weight: 500;
 }
@@ -17,14 +17,14 @@
 }
 
 .main {
-  background: var(--accent);
+  background: var(--text);
   color: var(--surface);
 }
 
 .line {
-  border-color: var(--line);
+  border-color: var(--line-strong);
   background: var(--surface);
-  color: var(--accent);
+  color: var(--text);
 }
 
 .danger {

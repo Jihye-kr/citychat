@@ -3,7 +3,7 @@ import Header from "./components/Header";
 import Toast from "./components/ui/Toast";
 import QueryProvider from "./providers/QueryProvider";
 import AuthGuard from "./providers/AuthGuard";
-import { bodyFont, titleFont } from "./fonts";
+import { bodyFont, logoFont } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default function MainLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className={`${titleFont.variable} ${bodyFont.variable}`}>
+    <html lang="ko" className={`${logoFont.variable} ${bodyFont.variable}`}>
       <body>
         <QueryProvider>
           <AuthGuard>
