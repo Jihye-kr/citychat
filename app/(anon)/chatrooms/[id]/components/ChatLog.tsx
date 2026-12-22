@@ -5,7 +5,7 @@ import LoadingSpinner from "@/app/components/LoadingSpinner";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChatLogProps, Message } from "../types";
-import { highlightTags } from "./ParseTags";
+import MessageText from "./MessageText";
 import styles from "./ChatLog.module.css";
 import {
   CircleChevronLeft,
@@ -114,6 +114,10 @@ export default function ChatLog({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: content, targetLang }),
         });
+        if (!res.ok) {
+          alert("번역하지 못했습니다. 잠시 후 다시 시도해주세요.");
+          return;
+        }
         const data = await res.json();
         setTranslated((prev) => ({ ...prev, [index]: data.translatedText }));
       }
@@ -144,12 +148,6 @@ export default function ChatLog({
       targetElement.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }, [renderedMessages, targetChatIdParam]);
-
-  // 줄바꿈을 줄바꿈 태그로 바꾸기
-  function formatMultilineContent(content: string) {
-    const html = content.replace(/\n/g, "<br />");
-    return highlightTags(html);
-  }
 
   // 답장 시 해당 메세지로 스크롤 이동
   const handleReplyWithScroll = (msg: Message) => {
@@ -244,16 +242,15 @@ export default function ChatLog({
                         isMe ? styles.myMessage : styles.otherMessage
                       } ${isHighlighted ? styles.highlighted : ""}`}
                     >
-                      <span
-                        onClick={() => handleReplyWithScroll(msg)}
-                        dangerouslySetInnerHTML={{
-                          __html: formatMultilineContent(
+                      <span onClick={() => handleReplyWithScroll(msg)}>
+                        <MessageText
+                          content={
                             isTranslated[i] && translated[i]
                               ? translated[i]
                               : msg.content
-                          ),
-                        }}
-                      />
+                          }
+                        />
+                      </span>
                       <span
                         className={`${
                           isMe ? styles.mytimestamp : styles.othertimestamp
@@ -262,7 +259,7 @@ export default function ChatLog({
                         {formattedTime}
                       </span>
                     </span>
-                    {!isMe && (
+                    {!isMe && currentUserId !== null && (
                       <div className={styles.otherTranslateWrap}>
                         <button
                           onClick={() => handleTranslateToggle(i, msg.content)}
