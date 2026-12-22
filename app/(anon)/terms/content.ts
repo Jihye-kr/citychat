@@ -37,6 +37,6 @@ export const PRIVACY: Clause[] = [
   },
   {
     heading: "맡기는 곳",
-    body: "계정과 글은 Supabase에 저장해요. 번역하기를 누르면 그 글의 내용을 Google Cloud Translation에 보내요.",
+    body: "계정과 글은 Supabase에 저장해요. 번역하기를 누르면 그 글의 내용을 Google Cloud Translation에 보내고, 번역 결과는 저장해 다른 사람에게도 보여줘요. 하루 번역 횟수도 저장해요.",
   },
 ];
