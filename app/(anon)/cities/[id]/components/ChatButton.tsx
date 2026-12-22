@@ -2,25 +2,24 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
+import { getAreaByRoomId } from "@/config/areas";
 import styles from "./chatButton.module.css";
 
 interface ChatButtonProps {
-  cityId: string;
+  roomId: number;
 }
 
-const ChatButton: React.FC<ChatButtonProps> = ({ cityId }) => {
+const ChatButton: React.FC<ChatButtonProps> = ({ roomId }) => {
   const router = useRouter();
 
   const handleClick = () => {
-    if (cityId) {
-      router.push(`/chatrooms/${cityId}`);
-    }
+    router.push(`/chatrooms/${roomId}`);
   };
 
   return (
     <div className={styles.buttonWrap}>
       <button className={styles.chatButton} onClick={handleClick}>
-        Start Chat
+        {getAreaByRoomId(roomId) ? "채팅방 가기" : "지난 대화 보기"}
       </button>
     </div>
   );

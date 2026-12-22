@@ -13,6 +13,7 @@ export const AUTH_CONFIG = {
   authRequiredPaths: [
     "/api/user/chats",
     "/api/users/me", // 사용자 정보 수정
+    "/api/areas", // 구역 입장과 쓰기 권한
     //"/api/auth/signout",
     //"/api/chat/logs", // 채팅 로그 조회
   ],

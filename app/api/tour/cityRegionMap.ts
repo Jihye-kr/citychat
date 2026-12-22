@@ -14,6 +14,8 @@ export const cityRegionMap: Record<number, Region> = {
       { name: "강남구", signguCd: "11680" },
       { name: "종로구", signguCd: "11110" },
       { name: "마포구", signguCd: "11440" },
+      { name: "중구", signguCd: "11140" },
+      { name: "영등포구", signguCd: "11560" },
     ],
   },
   2: {

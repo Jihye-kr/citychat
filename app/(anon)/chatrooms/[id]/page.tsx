@@ -11,6 +11,8 @@ import TopTagList from "../../../components/TopTagList";
 import ChatSearch from "./components/ChatSearch";
 import ChatRoomInfo from "./components/ChatRoomInfo";
 import { useUserStore } from "@/app/stores/useUserStore";
+import { useRoomAccess } from "@/app/hooks/useRoomAccess";
+import ReadOnlyNotice from "@/app/components/area/ReadOnlyNotice";
 
 export default function ChatRoom() {
   const params = useParams();
@@ -22,6 +24,7 @@ export default function ChatRoom() {
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [searchResultIds, setSearchResultIds] = useState<number[]>([]);
   const [currentSearchIndex, setCurrentSearchIndex] = useState(0);
+  const { access, refresh } = useRoomAccess(Number(roomId));
 
   // 채팅방의 기록(log) 불러오기
   useEffect(() => {
@@ -119,11 +122,16 @@ export default function ChatRoom() {
           />
         </section>
         <footer className={styles.chatInputWrapper}>
-          <ChatInput
-            onSend={handleSend}
-            replyTo={replyTo}
-            onCancelReply={() => setReplyTo(null)}
-          />
+          {access === "write" && (
+            <ChatInput
+              onSend={handleSend}
+              replyTo={replyTo}
+              onCancelReply={() => setReplyTo(null)}
+            />
+          )}
+          {access === "read" && (
+            <ReadOnlyNotice roomId={Number(roomId)} onEntered={refresh} />
+          )}
         </footer>
       </main>
     </div>
