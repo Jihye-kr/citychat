@@ -4,8 +4,10 @@ import { useState } from "react";
 import Icon from "@/app/components/ui/Icon";
 import { useToastStore } from "@/app/stores/useToastStore";
 import { Message } from "../types";
+import HideUserDialog from "./HideUserDialog";
 import MessageMenu from "./MessageMenu";
 import MessageText from "./MessageText";
+import ReportDialog from "./ReportDialog";
 import styles from "./ChatMessage.module.css";
 
 interface ChatMessageProps {
@@ -16,10 +18,13 @@ interface ChatMessageProps {
   searchKeyword: string;
   canReply: boolean;
   canTranslate: boolean;
+  /** 신고하거나 숨길 수 있는지. 내 글이면 false */
+  canReport: boolean;
   onReply: (msg: Message) => void;
 }
 
 const HANGUL = /[ㄱ-ㅎㅏ-ㅣ가-힣]/;
+const HIDDEN_TEXT = "운영자가 가린 글이에요";
 const LETTER = /\p{L}/u;
 
 export default function ChatMessage({
@@ -30,11 +35,13 @@ export default function ChatMessage({
   searchKeyword,
   canReply,
   canTranslate,
+  canReport,
   onReply,
 }: ChatMessageProps) {
   const [translated, setTranslated] = useState<string | null>(null);
   const [isTranslationShown, setIsTranslationShown] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openDialog, setOpenDialog] = useState<"report" | "hide" | null>(null);
   const showToast = useToastStore((state) => state.show);
 
   const isForeign = LETTER.test(msg.content) && !HANGUL.test(msg.content);
@@ -59,7 +66,7 @@ export default function ChatMessage({
       {repliedTo && (
         <span className={styles.quote}>
           <strong>{repliedTo.senderNickname ?? repliedTo.sender}</strong>{" "}
-          {repliedTo.content}
+          {repliedTo.deletedFlag ? HIDDEN_TEXT : repliedTo.content}
         </span>
       )}
       <MessageText
@@ -79,7 +86,9 @@ export default function ChatMessage({
     <div className={`${styles.message} ${isMine ? styles.mine : ""}`}>
       {!isMine && <span className={styles.sender}>{sender}</span>}
       <div className={styles.row}>
-        {canReply || canTranslate ? (
+        {msg.deletedFlag ? (
+          <div className={`${bubbleClass} ${styles.hidden}`}>{HIDDEN_TEXT}</div>
+        ) : canReply || canTranslate ? (
           <button
             type="button"
             aria-haspopup="dialog"
@@ -114,7 +123,18 @@ export default function ChatMessage({
           isTranslationShown={isTranslationShown}
           onReply={canReply ? () => onReply(msg) : undefined}
           onTranslate={canTranslate ? toggleTranslation : undefined}
+          onHide={canReport ? () => setOpenDialog("hide") : undefined}
+          onReport={canReport ? () => setOpenDialog("report") : undefined}
           onClose={() => setIsMenuOpen(false)}
+        />
+      )}
+      {openDialog === "report" && msg.id !== undefined && (
+        <ReportDialog chatId={msg.id} onClose={() => setOpenDialog(null)} />
+      )}
+      {openDialog === "hide" && msg.senderId !== undefined && (
+        <HideUserDialog
+          userId={msg.senderId}
+          onClose={() => setOpenDialog(null)}
         />
       )}
     </div>

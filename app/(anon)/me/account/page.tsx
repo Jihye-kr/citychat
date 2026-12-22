@@ -4,6 +4,7 @@ import { useState } from "react";
 import SubPage from "@/app/components/layout/SubPage";
 import Button from "@/app/components/ui/Button";
 import { useUserStore } from "@/app/stores/useUserStore";
+import HiddenUserList from "./components/HiddenUserList";
 import NicknameChangeModal from "./components/NicknameChangeModal";
 import PasswordChangeModal from "./components/PasswordChangeModal";
 import styles from "./page.module.css";
@@ -52,6 +53,7 @@ export default function AccountPage() {
           </Button>
         </div>
       </dl>
+      <HiddenUserList />
 
       {openModal === "nickname" && (
         <NicknameChangeModal

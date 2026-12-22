@@ -1,0 +1,14 @@
+.notice {
+  display: flex;
+  gap: 8px;
+  margin: 8px 16px 0;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--error-soft);
+  color: var(--error);
+  font-size: var(--size-sub);
+}
+
+.title {
+  font-weight: 500;
+}

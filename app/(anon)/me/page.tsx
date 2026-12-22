@@ -12,21 +12,29 @@ import { AREAS } from "@/config/areas";
 import PassCard from "./components/PassCard";
 import styles from "./page.module.css";
 
-const LINKS: {
+interface MenuLink {
   href: string;
   icon: IconName;
   label: string;
   description?: string;
-}[] = [
+}
+
+const LINKS: MenuLink[] = [
   {
     href: "/me/account",
     icon: "edit",
     label: "계정 관리",
-    description: "닉네임과 비밀번호",
+    description: "닉네임, 비밀번호, 숨긴 사람",
   },
   { href: "/location", icon: "locate", label: "위치 정보 안내" },
   { href: "/terms", icon: "doc", label: "약관과 개인정보" },
 ];
+
+const ADMIN_LINK: MenuLink = {
+  href: "/admin",
+  icon: "report",
+  label: "신고 확인",
+};
 
 export default function MePage() {
   const user = useUserStore((state) => state.user);
@@ -35,6 +43,8 @@ export default function MePage() {
 
   // 로그인하지 않았으면 AuthGuard가 로그인 화면으로 보낸다.
   if (!user) return null;
+
+  const links = user.userRole === "admin" ? [...LINKS, ADMIN_LINK] : LINKS;
 
   return (
     <TabPage>
@@ -48,7 +58,7 @@ export default function MePage() {
       </div>
 
       <ul className={styles.menu}>
-        {LINKS.map(({ href, icon, label, description }) => (
+        {links.map(({ href, icon, label, description }) => (
           <li key={href}>
             <Link href={href} className={styles.item}>
               <Icon name={icon} />

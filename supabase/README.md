@@ -22,6 +22,16 @@ Supabase의 GitHub 연동에서 "Deploy to production"이 켜져 있으면, `mai
 - 앱 서버와 소켓 서버만 `SUPABASE_SERVICE_ROLE_KEY`로 접근합니다. 이 키에는 `NEXT_PUBLIC_`을 붙이지 않습니다.
 - 채팅방 101~104의 번호는 `config/areas.ts`와 같아야 합니다.
 
+## 운영자 정하기
+
+가입 화면으로는 운영자가 될 수 없습니다. 먼저 일반 회원으로 가입한 뒤, Supabase의 SQL Editor에서 아래 문장을 실행합니다. 이 저장소에는 실제 아이디를 적지 않습니다.
+
+```sql
+update public.users set user_role = 'admin' where user_id = '<로그인 아이디>';
+```
+
+앱에서 로그아웃했다가 다시 로그인하면 내 정보에 "신고 확인"이 보입니다. 운영자를 그만둘 때는 `'admin'`을 `'user'`로 바꿔 실행합니다. 서버가 요청마다 DB를 확인하므로 바로 적용됩니다.
+
 ## 나중에 추가할 것
 
 메시지 순서 번호, 중복 저장 방지, 재연결 복구에 필요한 열과 제약은 일부러 넣지 않았습니다. 해당 기능을 만들 때 새 마이그레이션으로 추가합니다.
