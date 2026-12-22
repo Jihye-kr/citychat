@@ -16,7 +16,7 @@ async function asAdmin(
   request: NextRequest,
   handle: AdminHandler
 ): Promise<NextResponse> {
-  const userId = getRequestUserId(request);
+  const userId = await getRequestUserId(request);
   if (userId === null) {
     return NextResponse.json(
       { error: "로그인이 필요합니다." },

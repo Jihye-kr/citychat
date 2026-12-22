@@ -5,7 +5,7 @@ import { isPositiveInt } from "@/utils/isPositiveInt";
 import { createClient } from "@/utils/supabase/server";
 
 export async function POST(request: NextRequest) {
-  const userId = getRequestUserId(request);
+  const userId = await getRequestUserId(request);
   if (userId === null) {
     return NextResponse.json(
       { error: "로그인이 필요합니다." },
