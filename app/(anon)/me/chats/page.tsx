@@ -8,7 +8,7 @@ import Button, { ButtonLink } from "@/app/components/ui/Button";
 import Chip from "@/app/components/ui/Chip";
 import Spinner from "@/app/components/ui/Spinner";
 import { useGetCurrentUserChats } from "@/app/hooks/useGetCurrentUserChats";
-import { AREAS, TRIAL_ROOM } from "@/config/areas";
+import { AREAS, getRoomName, TRIAL_ROOM } from "@/config/areas";
 import { formatTimeAgo } from "./formatTimeAgo";
 import styles from "./page.module.css";
 
@@ -101,8 +101,4 @@ export default function MyChatsPage() {
       )}
     </TabPage>
   );
-}
-
-function getRoomName(roomId: number): string {
-  return ROOMS.find((room) => room.roomId === roomId)?.name ?? "지난 도시 방";
 }

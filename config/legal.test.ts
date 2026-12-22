@@ -13,7 +13,7 @@ it("약관과 처리방침의 내용이 바뀌면 버전도 바뀐다", () => {
     terms: [LEGAL_VERSIONS.terms, hash(TERMS)],
     privacy: [LEGAL_VERSIONS.privacy, hash(PRIVACY)],
   }).toEqual({
-    terms: ["draft-2026-12-22", "c788ad928e67"],
-    privacy: ["draft-2026-12-22", "a2e3b0d18871"],
+    terms: ["draft-2026-12-22-2", "466c3460e2c5"],
+    privacy: ["draft-2026-12-22-2", "5c47d8e3079b"],
   });
 });

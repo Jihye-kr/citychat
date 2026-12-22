@@ -53,6 +53,12 @@
   text-align: left;
 }
 
+.item small {
+  display: block;
+  color: var(--text-sub);
+  font-size: var(--size-sub);
+}
+
 @media (min-width: 768px) {
   .sheet {
     width: 360px;

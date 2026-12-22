@@ -1,0 +1,24 @@
+.section {
+  margin-top: 24px;
+}
+
+.description {
+  color: var(--text-sub);
+  font-size: var(--size-sub);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+}
+
+.empty {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--ground);
+}

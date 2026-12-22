@@ -3,6 +3,6 @@
  * app/(anon)/terms/content.ts의 내용을 고치면 해당 문서의 버전을 새로 정한다.
  */
 export const LEGAL_VERSIONS = {
-  terms: "draft-2026-12-22",
-  privacy: "draft-2026-12-22",
+  terms: "draft-2026-12-22-2",
+  privacy: "draft-2026-12-22-2",
 } as const;

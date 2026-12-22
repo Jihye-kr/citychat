@@ -9,6 +9,13 @@ export interface Message {
   sentAt?: string; // 메시지 전송 시간 (ISO 8601 형식)
   replyToId?: number | null; // 답글 대상 메시지 ID (없으면 null)
   parentChatId?: number | null;
+  deletedFlag?: boolean; // 운영자가 가린 글 (content는 비어 있음)
+}
+
+/** 욕설이 있어 서버가 저장하지 않고 돌려준 글 */
+export interface RejectedMessage {
+  content: string;
+  replyToId: number | null;
 }
 
 export interface pMessage {
