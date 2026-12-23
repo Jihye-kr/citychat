@@ -11,7 +11,12 @@ import { createClient } from "@/utils/supabase/server";
 // 비밀번호 없이 새 테스트 유저로 로그인한다. 시연용 톡방만 읽고 쓸 수 있다.
 export async function POST() {
   try {
-    const users = new SbUserRepository(await createClient());
+    const supabase = await createClient();
+    // 하루가 지난 테스트 유저의 글을 지운다. 실패해도 들어오는 데는 문제가 없다.
+    const { error: cleanError } = await supabase.rpc("clean_demo");
+    if (cleanError) console.error("시연용 글 정리 실패:", cleanError);
+
+    const users = new SbUserRepository(supabase);
     const guest = await users.createDemoGuest(HOURLY_GUEST_LIMIT);
     if (!guest) {
       return NextResponse.json(
