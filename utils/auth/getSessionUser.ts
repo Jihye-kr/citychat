@@ -9,6 +9,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const user = await getRequestUser(await headers());
   if (!user) return null;
 
-  const { id, userId, nickname, email, language, deletedFlag, userRole } = user;
-  return { id, userId, nickname, email, language, deletedFlag, userRole };
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { password: _, ...sessionUser } = user;
+  return sessionUser;
 }

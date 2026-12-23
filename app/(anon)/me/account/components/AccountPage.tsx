@@ -3,6 +3,7 @@
 import { useState } from "react";
 import SubPage from "@/app/components/layout/SubPage";
 import Button from "@/app/components/ui/Button";
+import Lines from "@/app/components/ui/Lines";
 import { useHiddenUsers } from "@/app/hooks/useHiddenUsers";
 import { useCurrentUser } from "@/app/components/session/SessionProvider";
 import HiddenUserList from "./HiddenUserList";
@@ -21,6 +22,19 @@ export default function AccountPage() {
 
   // 로그인하지 않았으면 AuthGuard가 로그인 화면으로 보낸다.
   if (!user) return null;
+
+  if (user.isDemoGuest) {
+    return (
+      <SubPage title="계정 관리">
+        <p>
+          <Lines>
+            테스트 유저는 닉네임과 비밀번호를 바꿀 수 없어요. 로그아웃하면 끝나요.
+          </Lines>
+        </p>
+        <HiddenUserList />
+      </SubPage>
+    );
+  }
 
   return (
     <SubPage title="계정 관리">

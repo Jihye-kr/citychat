@@ -12,12 +12,13 @@ interface UserTable {
   language: "ko" | "en";
   deleted_flag: boolean;
   user_role: "user" | "admin";
+  demo_role: "guest" | "persona" | null;
 }
 
 export class SbUserRepository implements UserRepository {
   constructor(private supabase: SupabaseClient) {}
 
-  private mapToUserTable(user: User): Omit<UserTable, "id"> {
+  private mapToUserTable(user: User): Omit<UserTable, "id" | "demo_role"> {
     return {
       user_id: user.userId,
       password: user.password,
@@ -38,7 +39,8 @@ export class SbUserRepository implements UserRepository {
       userTable.email,
       userTable.language,
       userTable.deleted_flag,
-      userTable.user_role
+      userTable.user_role,
+      userTable.demo_role === "guest"
     );
   }
 
@@ -91,6 +93,16 @@ export class SbUserRepository implements UserRepository {
 
     if (error) throw new Error(error.message);
     return this.mapToUser(data as UserTable);
+  }
+
+  /** 테스트 유저를 새로 만든다. 한 시간 한도에 닿았으면 null */
+  async createDemoGuest(hourlyLimit: number): Promise<User | null> {
+    const { data, error } = await this.supabase
+      .rpc("create_demo_guest", { p_hourly_limit: hourlyLimit })
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    return data ? this.mapToUser(data as UserTable) : null;
   }
 
   async update(user: User): Promise<User> {

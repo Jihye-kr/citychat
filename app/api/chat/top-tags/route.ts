@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SbTopTagRepository } from "@/backend/infrastructure/repositories/SbTopTagRepository";
+import { getViewerRoomId } from "@/utils/demo/getViewerRoomId";
 import { GetTopTagsByRoomId } from "@/backend/application/top-tags/usecases/GetTopTagsByRoomId";
 
 export async function GET(req: NextRequest) {
@@ -15,11 +16,14 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  const viewerRoomId = getViewerRoomId(req.headers, roomId);
+  if (viewerRoomId === null) return NextResponse.json([]);
+
   const repo = new SbTopTagRepository();
   const usecase = new GetTopTagsByRoomId(repo);
 
   try {
-    const result = await usecase.execute(roomId);
+    const result = await usecase.execute(viewerRoomId);
     return NextResponse.json(result);
   } catch (error) {
     console.error("🔥 Failed to get top tags:", error);

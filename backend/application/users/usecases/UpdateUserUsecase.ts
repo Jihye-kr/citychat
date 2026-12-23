@@ -33,7 +33,8 @@ export class UpdateUserUsecase {
             email: updatedUser.email,
             language: updatedUser.language,
             deletedFlag: updatedUser.deletedFlag,
-            userRole: updatedUser.userRole
+            userRole: updatedUser.userRole,
+            isDemoGuest: updatedUser.isDemoGuest
           }
         };
       }
@@ -65,7 +66,8 @@ export class UpdateUserUsecase {
             email: updatedUser.email,
             language: updatedUser.language,
             deletedFlag: updatedUser.deletedFlag,
-            userRole: updatedUser.userRole
+            userRole: updatedUser.userRole,
+            isDemoGuest: updatedUser.isDemoGuest
           }
         };
       }

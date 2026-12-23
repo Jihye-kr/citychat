@@ -8,6 +8,7 @@ import { DeleteUserUsecase } from "@/backend/application/users/usecases/DeleteUs
 import { AREAS } from "@/config/areas";
 import { areaPassCookieName } from "@/utils/area/areaPass";
 import { getRequestUserId } from "@/utils/auth/getRequestUser";
+import { isDemoGuest } from "@/utils/demo/isDemoGuest";
 
 // PATCH /api/users/me
 export async function PATCH(request: NextRequest) {
@@ -29,6 +30,13 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json(
         { success: false, message: "유효하지 않은 토큰입니다." },
         { status: 401 }
+      );
+    }
+
+    if (isDemoGuest(request.headers)) {
+      return NextResponse.json(
+        { success: false, message: "테스트 유저는 계정을 바꿀 수 없어요." },
+        { status: 403 }
       );
     }
 
@@ -74,6 +82,13 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json(
         { success: false, message: "로그인이 필요합니다." },
         { status: 401 }
+      );
+    }
+
+    if (isDemoGuest(request.headers)) {
+      return NextResponse.json(
+        { success: false, message: "테스트 유저는 탈퇴하지 않아도 돼요." },
+        { status: 403 }
       );
     }
 

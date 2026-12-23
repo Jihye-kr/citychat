@@ -87,13 +87,17 @@ button.content:active {
 
 .quote {
   display: -webkit-box;
-  margin-bottom: 8px;
-  padding-bottom: 8px;
   overflow: hidden;
-  border-bottom: 1px solid var(--divider, var(--line-strong));
   font-size: var(--size-sub);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+}
+
+/* 줄인 글 아래에 여백을 주면 다음 줄이 비쳐 보여서, 선과 여백은 본문 쪽에 둔다. */
+.quote + span {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--divider, var(--line-strong));
 }
 
 .quote strong {

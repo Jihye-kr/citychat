@@ -3,7 +3,7 @@ import { TranslationRepository } from "@/backend/domain/repositories/Translation
 import type { TargetLang } from "@/config/translation";
 
 export class SbTranslationRepository implements TranslationRepository {
-  constructor(private supabase: SupabaseClient) {}
+  constructor(protected supabase: SupabaseClient) {}
 
   async findChatContent(chatId: number): Promise<string | null> {
     const { data, error } = await this.supabase

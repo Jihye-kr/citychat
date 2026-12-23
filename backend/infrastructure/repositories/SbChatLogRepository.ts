@@ -1,6 +1,7 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { ChatLogRepository } from "@/backend/domain/repositories/ChatLogRepository";
 import { Chat } from "@/backend/domain/entities/Chat";
+import { isDemoRoomId } from "@/config/demo";
 
 interface ChatRow {
   id: number;
@@ -18,11 +19,13 @@ export class SbChatLogRepository implements ChatLogRepository {
   constructor(private supabase: SupabaseClient) {}
 
   async getRecentMessages(chatRoomId: number, days: number): Promise<Chat[]> {
+    // 시연용 대화는 한 시간 동안 나눠 보이도록 보낸 시각이 조금 뒤인 글이 있다.
+    const until = isDemoRoomId(chatRoomId) ? new Date().toISOString() : null;
     const since = new Date(
       Date.now() - days * 24 * 60 * 60 * 1000
     ).toISOString();
 
-    const { data, error } = await this.supabase
+    const query = this.supabase
       .from("chats")
       .select(
         `
@@ -41,15 +44,16 @@ export class SbChatLogRepository implements ChatLogRepository {
       )
       .eq("chat_room_id", chatRoomId)
       .gte("sent_at", since)
-      .order("sent_at", { ascending: true })
-      .range(0, 499);
+      // 글이 많으면 최근 글을 남긴다.
+      .order("sent_at", { ascending: false })
+      .limit(500);
+    const { data, error } = await (until ? query.lte("sent_at", until) : query);
 
     if (error || !data) {
       console.error("❌ Supabase error in getRecentMessages:", error?.message);
       return [];
     }
-    console.log("길이", data.length);
-    return this.mapRowsToMessages(data as unknown as ChatRow[]);
+    return this.mapRowsToMessages(data as unknown as ChatRow[]).reverse();
   }
 
   private mapRowsToMessages(rows: ChatRow[]): Chat[] {

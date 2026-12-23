@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SbChatLogRepository } from "@/backend/infrastructure/repositories/SbChatLogRepository";
 import { GetRecentChatsUseCase } from "@/backend/application/chats/usecases/GetRecentChatUseCase";
 import { createClient } from "@/utils/supabase/server";
+import { getViewerRoomId } from "@/utils/demo/getViewerRoomId";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -15,9 +16,12 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const chatRoomId = parseInt(roomId, 10);
+  const chatRoomId = getViewerRoomId(req.headers, parseInt(roomId, 10));
   const dayCount = parseInt(days, 10);
 
+  if (chatRoomId === null) {
+    return NextResponse.json([]);
+  }
   if (isNaN(chatRoomId) || isNaN(dayCount)) {
     return NextResponse.json(
       { error: "roomId and days must be numbers" },

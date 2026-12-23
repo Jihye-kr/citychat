@@ -1,4 +1,5 @@
 import { createClient } from "@/utils/supabase/server";
+import { getViewerRoomId } from "@/utils/demo/getViewerRoomId";
 import { NextRequest, NextResponse } from "next/server";
 import { SbChatRepository } from "@/backend/infrastructure/repositories/SbChatRepository";
 import { SbTagRepository } from "@/backend/infrastructure/repositories/SbTagRepository";
@@ -24,7 +25,8 @@ export async function GET(req: NextRequest) {
   );
 
   try {
-    const chatRoomId = parseInt(roomId, 10); // 문자열을 정수로 변환s
+    const chatRoomId = getViewerRoomId(req.headers, parseInt(roomId, 10));
+    if (chatRoomId === null) return NextResponse.json([]);
     const result = await useCase.execute({ chat: keyword, chatRoomId });
     return NextResponse.json(result);
   } catch (error) {

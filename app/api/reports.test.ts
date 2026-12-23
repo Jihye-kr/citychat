@@ -100,11 +100,11 @@ describe("신고", () => {
 
 describe("가린 글", () => {
   it("대화 기록에 자리는 남기고 내용은 보내지 않는다", async () => {
-    vi.spyOn(console, "log").mockImplementation(() => {});
     const row = { chat_room_id: 101, user_id: 7, users: { nickname: "역삼곰" } };
     supabase.mockReturnValue([
-      { ...row, id: 1, content: "보이는 글", deleted_flag: false },
+      // DB는 최근 글부터 돌려준다.
       { ...row, id: 2, content: "비밀 내용", deleted_flag: true },
+      { ...row, id: 1, content: "보이는 글", deleted_flag: false },
     ]);
     const { GET } = await import("./chat/logs/route");
     const res = await GET(request("/api/chat/logs?roomId=101&days=30"));

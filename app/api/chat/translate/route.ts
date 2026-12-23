@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { TranslateChatUseCase } from "@/backend/application/translations/usecases/TranslateChatUseCase";
 import { SbTranslationRepository } from "@/backend/infrastructure/repositories/SbTranslationRepository";
+import { SbGuestTranslationRepository } from "@/backend/infrastructure/repositories/SbGuestTranslationRepository";
 import { googleTranslate } from "@/backend/infrastructure/translators/googleTranslate";
 import { TARGET_LANGS } from "@/config/translation";
 import { getRequestUserId } from "@/utils/auth/getRequestUser";
+import { isDemoGuest } from "@/utils/demo/isDemoGuest";
 import { createClient } from "@/utils/supabase/server";
 
 // 글 번호만 받고 원문은 DB에서 읽는다. 채팅과 상관없는 글을 번역하는 데 쓰지 못하게 한다.
@@ -28,7 +30,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const useCase = new TranslateChatUseCase(
-      new SbTranslationRepository(await createClient()),
+      isDemoGuest(req.headers)
+        ? new SbGuestTranslationRepository(await createClient())
+        : new SbTranslationRepository(await createClient()),
       googleTranslate
     );
     const result = await useCase.execute(userId, chatId, targetLang);

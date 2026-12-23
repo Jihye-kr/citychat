@@ -20,7 +20,10 @@ import { useRoomAccess } from "@/app/hooks/useRoomAccess";
 import { useDraftStore } from "@/app/stores/useDraftStore";
 import ReadOnlyNotice from "@/app/components/area/ReadOnlyNotice";
 import { TRIAL_ROOM } from "@/config/areas";
+import { toDemoRoomId } from "@/config/demo";
 
+/** 시연용 톡방에 새로 보일 글이 있는지 확인하는 간격 */
+const DEMO_REFRESH_MS = 15_000;
 const NO_RESULTS: number[] = [];
 const NO_MESSAGES: Message[] = [];
 
@@ -34,6 +37,7 @@ export default function ChatRoom({ roomId, initialMessages }: ChatRoomProps) {
   const socketRef = useRef<Socket | null>(null);
 
   const user = useCurrentUser();
+  const isDemo = user?.isDemoGuest === true;
   const [messages, setMessages] = useState<Message[]>(initialMessages ?? []);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [isLoaded, setIsLoaded] = useState(initialMessages !== null);
@@ -70,10 +74,33 @@ export default function ChatRoom({ roomId, initialMessages }: ChatRoomProps) {
     fetchInitialMessages();
   }, [roomId]);
 
+  // 매시간 더하는 시연용 대화는 채팅 서버를 거치지 않으므로, 때가 된 글을 가져와 더한다.
+  useEffect(() => {
+    if (!isDemo) return;
+    let isCurrent = true;
+    const timer = setInterval(async () => {
+      const res = await fetch(`/api/chat/logs?roomId=${roomId}&days=1`).catch(
+        () => null
+      );
+      if (!res?.ok) return;
+      const latest: Message[] = await res.json();
+      if (!isCurrent) return;
+      setMessages((prev) => {
+        const ids = new Set(prev.map(({ id }) => id));
+        const added = latest.filter(({ id }) => !ids.has(id));
+        return added.length > 0 ? [...prev, ...added] : prev;
+      });
+    }, DEMO_REFRESH_MS);
+    return () => {
+      isCurrent = false;
+      clearInterval(timer);
+    };
+  }, [roomId, isDemo]);
+
   // 채팅 수신
   useEffect(() => {
     const socket = io(process.env.NEXT_PUBLIC_SOCKET_SERVER_URL!, {
-      query: { roomId },
+      query: { roomId: isDemo ? toDemoRoomId(Number(roomId)) : roomId },
     });
     socketRef.current = socket;
     socket.on("receiveMessage", (msg: pMessage) => {
@@ -81,7 +108,12 @@ export default function ChatRoom({ roomId, initialMessages }: ChatRoomProps) {
         ...msg,
         sentAt: msg.sent_at,
       };
-      setMessages((prev) => [...prev, mappedMsg]);
+      setMessages((prev) =>
+        // 시연용 톡방에서는 먼저 가져온 글이 뒤늦게 또 올 수 있다.
+        isDemo && prev.some(({ id }) => id === mappedMsg.id)
+          ? prev
+          : [...prev, mappedMsg]
+      );
     });
     socket.on("messageRejected", ({ content, replyToId }: RejectedMessage) => {
       restoreDraft(roomId, content);
@@ -93,7 +125,7 @@ export default function ChatRoom({ roomId, initialMessages }: ChatRoomProps) {
     return () => {
       socket.disconnect();
     };
-  }, [roomId, restoreDraft]);
+  }, [roomId, isDemo, restoreDraft]);
 
   // 채팅 송신
   const handleSend = (
@@ -155,7 +187,14 @@ export default function ChatRoom({ roomId, initialMessages }: ChatRoomProps) {
           onSearch={startSearch}
           onSearchClose={endSearch}
         />
-        {user && Number(roomId) === TRIAL_ROOM.roomId && (
+        {isDemo && (
+          <p className={styles.banner}>
+            <Lines>
+              시연용 톡방이에요. 대화는 동네 소식을 바탕으로 만들었고, 내가 쓴 글은 하루 뒤 지워져요.
+            </Lines>
+          </p>
+        )}
+        {user && !isDemo && Number(roomId) === TRIAL_ROOM.roomId && (
           <p className={styles.banner}>
             <Lines>
               어디서든 글과 답글을 써 볼 수 있어요. 실제 동네 소식은 아니에요.

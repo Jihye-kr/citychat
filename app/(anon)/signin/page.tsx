@@ -10,6 +10,7 @@ import Icon from "@/app/components/ui/Icon";
 import Lines from "@/app/components/ui/Lines";
 import Logo from "@/app/components/ui/Logo";
 import TextField from "@/app/components/ui/TextField";
+import { useDemoSignin } from "@/app/hooks/useDemoSignin";
 import { useSignin } from "@/app/hooks/useSignin";
 import { useUserStore } from "@/app/stores/useUserStore";
 import styles from "./page.module.css";
@@ -46,6 +47,7 @@ const CROWD: Placement[] = [
 
 export default function SigninPage() {
   const { mutate: signin, isPending, error } = useSignin();
+  const demo = useDemoSignin();
   const setUser = useUserStore((state) => state.setUser);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -112,6 +114,29 @@ export default function SigninPage() {
             {isPending ? "로그인하는 중" : "로그인"}
           </Button>
         </form>
+        <div className={styles.demo}>
+          <Button
+            variant="line"
+            wide
+            disabled={isPending || demo.isPending}
+            onClick={() => demo.mutate()}
+          >
+            {demo.isPending ? "들어가는 중" : "테스트 유저로 둘러보기"}
+          </Button>
+          <p>
+            <Lines>
+              가입하지 않아도 시연용 톡방에서 글을 써 볼 수 있어요.
+            </Lines>
+          </p>
+          {demo.error && (
+            <p role="alert" className={styles.error}>
+              <Icon name="warn" size={18} />
+              <span>
+                <Lines>{demo.error.message}</Lines>
+              </span>
+            </p>
+          )}
+        </div>
         <p className={styles.links}>
           처음이세요?{" "}
           <Link href="/signup">회원가입</Link>

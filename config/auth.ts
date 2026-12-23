@@ -17,12 +17,15 @@ export const AUTH_CONFIG = {
     "/api/chat/reports", // 신고
     "/api/user/hidden-users", // 숨긴 사람
     "/api/admin", // 운영자 화면
+    // 아래는 로그인하지 않아도 읽을 수 있지만, 테스트 유저면 시연용 방을 보여준다.
+    "/api/chat/logs",
+    "/api/chat/search",
+    "/api/chat/top-tags",
     // 서버에서 로그인 상태를 확인하고 그리는 화면
     "/me",
     "/admin",
     "/chatrooms",
     //"/api/auth/signout",
-    //"/api/chat/logs", // 채팅 로그 조회
   ],
 
   // 로그인이 필요한 보호된 페이지 경로들 (채팅방은 로그인 없이 읽을 수 있음)
